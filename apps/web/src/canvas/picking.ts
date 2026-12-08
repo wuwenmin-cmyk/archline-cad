@@ -1,0 +1,311 @@
+import { type ElevationItem, type ElevationSide, alignables, boundsFrame, dist, distToSegment, endLineShown, heldItems, hitTest, isLocked, wallEndsAt, sceneBounds, sub, wallEdgeLines, wallEndsOf, type Alignable, type Bounds, type Document, type Node, type NodeOf, type ResizeFrame, type SceneItem, type Vec2 } from '@opencalque/core'
+import { registry } from '../extensions'
+import { toWorld, visibleArea } from '../view'
+import { boxGrips, viewArrow } from './draw'
+import { flipArrowAt, flipArrows, type FlipArrow } from './flips'
+import { END_POINT, FACE_MIN } from './gesture'
+import { get, type BoxFrame, type Canvas } from './runtime'
+import { faceOf, resizeCursor, roomsOnly } from './shapes'
+
+/* What is under the pointer: the grips of the selection, wall corners, faces and ends, the names of papers. */
+
+/** Where on the screen a point of the drawing is. */
+export function onScreen(p: Vec2): Vec2 {
+  const { view } = get()
+  return { x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y }
+}
+
+/** The paper whose name is under a point of the canvas, so a paper can be picked up by its name. */
+export function titleAt(c: Canvas, at: Vec2): SceneItem | null {
+  const { view } = get()
+  const title = c.titles.find((title) => {
+    const x = title.at.x * view.zoom + view.x
+    const y = title.at.y * view.zoom + view.y
+    return at.x >= x - 2 && at.x <= x + Math.max(30, title.text.length * 6.5) && at.y >= y - 20 && at.y <= y - 2
+  })
+  return (title && c.scene.find((item) => item.id === title.id && !item.locked)) ?? null
+}
+
+/**
+ * What groups hold, however deeply, each thing an item of its own (`heldItems`), kept while the
+ * drawing stays the same: every change makes a new `doc.nodes`. Worked out again at each move of
+ * the pointer, over a floor of a few hundred things grouped together, it could not keep up.
+ */
+const held = new WeakMap<object, Map<string, SceneItem[]>>()
+function heldIn(doc: Document, groupId: string): SceneItem[] {
+  let groups = held.get(doc.nodes)
+  if (!groups) held.set(doc.nodes, (groups = new Map()))
+  let items = groups.get(groupId)
+  if (!items) groups.set(groupId, (items = heldItems(doc, groupId, registry)))
+  return items
+}
+
+/**
+ * What a point of the canvas is on: what a click there picks up (`item`, an item of the scene),
+ * and the thing itself, however deeply it is grouped (`thing`), which a double-click goes to.
+ * They differ only on a group.
+ */
+export function pointedAt(c: Canvas, at: Vec2, world: Vec2): { item: SceneItem; thing: SceneItem } | null {
+  const { view, doc } = get()
+  const item = titleAt(c, at) ?? hitTest(c.scene, world, 5 / view.zoom)
+  if (item?.node.type !== 'group') return item && { item, thing: item }
+  return { item, thing: hitTest(heldIn(doc, item.id), world, 5 / view.zoom) ?? item }
+}
+
+/**
+ * The side of the box a view draws the selected object in under a point of the canvas, among those
+ * that can be dragged: the line of that side (drawn 3 px outside the object) and a little either side.
+ */
+export function inViewGripAt(c: Canvas, at: Vec2): { view: NodeOf<'elevation'>; item: ElevationItem; side: ElevationSide } | null {
+  let best: { view: NodeOf<'elevation'>; item: ElevationItem; side: ElevationSide; off: number } | null = null
+  for (const { view, item, sides } of c.inViewGrips) {
+    const p = onScreen({ x: item.box.minX, y: item.box.minY })
+    const q = onScreen({ x: item.box.maxX, y: item.box.maxY })
+    const [left, right, top, bottom] = [p.x - 3, q.x + 3, p.y - 3, q.y + 3]
+    const across = at.y >= top - 5 && at.y <= bottom + 5
+    const along = at.x >= left - 5 && at.x <= right + 5
+    const offs: Record<ElevationSide, number> = {
+      left: across ? Math.abs(at.x - left) : Infinity,
+      right: across ? Math.abs(at.x - right) : Infinity,
+      top: along ? Math.abs(at.y - top) : Infinity,
+      bottom: along ? Math.abs(at.y - bottom) : Infinity,
+    }
+    for (const side of sides) if (offs[side] <= 5 && (!best || offs[side] < best.off)) best = { view, item, side, off: offs[side] }
+  }
+  return best && { view: best.view, item: best.item, side: best.side }
+}
+
+/** The line across the selected object a view draws (`elevationSplits`) under a point of the canvas, within the width of the object and a little above and below. */
+export function inViewSplitAt(c: Canvas, at: Vec2): { view: NodeOf<'elevation'>; item: ElevationItem; index: number; y: number } | null {
+  let best: { view: NodeOf<'elevation'>; item: ElevationItem; index: number; y: number; off: number } | null = null
+  for (const { view, item, splits } of c.inViewGrips) {
+    const [left, right] = [onScreen({ x: item.box.minX, y: 0 }).x, onScreen({ x: item.box.maxX, y: 0 }).x]
+    if (at.x < left || at.x > right) continue
+    for (const [index, y] of splits.entries()) {
+      const off = Math.abs(onScreen({ x: 0, y }).y - at.y)
+      if (off <= 4 && (!best || off < best.off)) best = { view, item, index, y, off }
+    }
+  }
+  return best && { view: best.view, item: best.item, index: best.index, y: best.y }
+}
+
+/** Which temporary dimension's length is written under a point of the canvas, by its place in their list. */
+export function clearanceAt(c: Canvas, at: Vec2): number | null {
+  const index = c.clearanceLabels.findIndex((box) => at.x >= box.x && at.x <= box.x + box.width && at.y >= box.y && at.y <= box.y + box.height)
+  return index < 0 ? null : index
+}
+
+/**
+ * Whether what is selected holds something locked. It can still be selected from the Structure
+ * panel, to be unlocked or changed in the Properties panel; on the drawing it has nothing to drag.
+ */
+export const lockedAmong = (doc: Document, ids: string[]): boolean => ids.some((id) => doc.nodes[id] && isLocked(doc, doc.nodes[id]))
+
+/** The corner of a draggable modifier outline under a point of the canvas. */
+export function frameCornerAt(c: Canvas, at: Vec2): { index: number; corner: number; outline: Vec2[] } | null {
+  const { view } = get()
+  for (const frame of c.frames) {
+    if (!frame.handles) continue
+    const corner = frame.outline.findIndex((p) => dist({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y }, at) < 7)
+    if (corner >= 0) return { index: frame.index, corner, outline: frame.outline }
+  }
+  return null
+}
+
+/** The wall corner (or free wall end) under a point of the canvas, as the point it is at. */
+export function cornerAt(c: Canvas, at: Vec2): Vec2 | null {
+  const { view } = get()
+  for (const item of [...c.scene].reverse()) {
+    if (item.node.type !== 'wall' || item.locked) continue
+    for (const end of [item.node.a, item.node.b]) if (dist({ x: end.x * view.zoom + view.x, y: end.y * view.zoom + view.y }, at) < 7) return end
+  }
+  return null
+}
+
+/**
+ * The end of the one wall selected under the pointer (0 for its start, 1 for its end, as its
+ * handles go) where other walls end without being joined to it: set loose, or a lining stopping
+ * against them. -1 where there is none, or that end is joined to the walls there, or is alone.
+ */
+export function looseEndAt(c: Canvas, at: Vec2): number {
+  const { view, selection, doc, scope } = get()
+  const wall = selection.length === 1 ? doc.nodes[selection[0]] : undefined
+  if (wall?.type !== 'wall' || isLocked(doc, wall)) return -1
+  for (const [index, end] of (['a', 'b'] as const).entries()) {
+    const p = wall[end]
+    if (dist({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y }, at) >= 7) continue
+    const there = wallEndsAt(doc, scope, p)
+    if (there.length > 0 && !there.some((one) => one.wall.id === wall.id && one.end === end)) return index
+  }
+  return -1
+}
+
+/**
+ * What a move of `nodes` can be lined up by: the box around them with their points, and the
+ * same for each other thing in view, inside groups too, taken once, as the move begins.
+ */
+export function lineUp(c: Canvas, nodes: Node[]): { moving: Alignable | null; others: Alignable[] } {
+  const { view, viewport, base, doc } = get()
+  const seen = visibleArea(view, viewport)
+  const inSight = (box: Bounds) => !seen || (box.maxX >= seen.minX && box.minX <= seen.maxX && box.maxY >= seen.minY && box.minY <= seen.maxY)
+  return alignables(c.snappable, base ?? doc, registry, new Set(nodes.map((n) => n.id)), inSight)
+}
+
+/**
+ * The box around the selection, when it is one that carries grips: a single object with handles
+ * of its own has none. It is upright unless it is the box of one turned object.
+ */
+export function gripBox(c: Canvas): ResizeFrame | null {
+  const s = get()
+  if (s.tool !== 'select' || s.selection.length === 0 || lockedAmong(s.doc, s.selection) || (s.selection.length === 1 && (c.handles.length > 0 || c.frame)) || roomsOnly(s.doc, s.selection)) return null
+  if (c.ownBox) return c.ownBox
+  const bounds = sceneBounds(c.scene.filter((item) => s.selection.includes(item.id)))
+  return bounds && boundsFrame(bounds)
+}
+
+/** Which grip of that box is under a point of the canvas: a corner (0 to 3), the knob, or none. */
+export function gripAt(c: Canvas, at: Vec2): { box: ResizeFrame; corner: number | 'knob' } | null {
+  const box = gripBox(c)
+  if (!box) return null
+  const { corners, knob } = boxGrips(box, get().view)
+  if (dist(knob, at) < 8) return { box, corner: 'knob' }
+  const corner = corners.findIndex((p) => dist(p, at) < 8)
+  return corner >= 0 ? { box, corner } : null
+}
+
+/** Where the frame's knob is on the screen. */
+function frameKnob(f: BoxFrame): Vec2 {
+  const top = onScreen(f.grips[4])
+  return { x: top.x + f.up.x * 22, y: top.y + f.up.y * 22 }
+}
+
+/** Which grip of the frame of the selected box is under a point of the canvas: one of the eight, the knob, or none. */
+export function frameGripAt(c: Canvas, at: Vec2): number | 'knob' | null {
+  const { frame } = c
+  if (!frame || get().tool !== 'select') return null
+  if (dist(frameKnob(frame), at) < 8) return 'knob'
+  const index = frame.grips.findIndex((p) => dist(onScreen(p), at) < 7)
+  if (index >= 0) return index
+  // A viewport is resized from all along its sides, not only at the middle grips: the pointer
+  // turns into a double arrow wherever a side is under it.
+  if (frame.node.type === 'viewport') {
+    const [a, b, c, d] = frame.corners.map(onScreen)
+    const sides: [number, Vec2, Vec2][] = [
+      [4, a, b],
+      [5, b, c],
+      [6, c, d],
+      [7, d, a],
+    ]
+    let best: number | null = null
+    let nearest = 7
+    for (const [grip, p, q] of sides) {
+      const off = distToSegment(at, p, q)
+      if (off < nearest) {
+        nearest = off
+        best = grip
+      }
+    }
+    return best
+  }
+  return null
+}
+
+/** The pointer that says which way a grip of the frame resizes, whatever the frame's turn. */
+export const frameCursor = (c: Canvas, grip: number): string => (c.frame ? resizeCursor(sub(c.frame.grips[grip], c.frame.centre)) : 'move')
+
+/**
+ * The long face of the one selected wall under a point of the canvas, which a press drags to
+ * change the wall's thickness from that side. A wall too thin on screen to tell its faces from
+ * its middle offers none: it is moved, and zoomed in on to be made thicker.
+ */
+export function faceAt(c: Canvas, at: Vec2): { wall: NodeOf<'wall'>; side: 'left' | 'right' } | null {
+  const s = get()
+  const wall = s.tool === 'select' && s.selection.length === 1 ? s.doc.nodes[s.selection[0]] : undefined
+  if (wall?.type !== 'wall' || wall.thickness * s.view.zoom < FACE_MIN) return null
+  if (c.scene.find((item) => item.id === wall.id)?.locked) return null
+  // Within a few pixels of the face, and never so far in that nothing of the middle is left to move the wall by.
+  const reach = Math.min(5, (wall.thickness * s.view.zoom) / 4) / s.view.zoom
+  // The nearer face, as it is drawn: along its whole length to the corners, and not across doors.
+  const p = toWorld(at, s.view)
+  const off = (side: 'left' | 'right') => Math.min(Infinity, ...faceOf(wall, s.doc, side).flatMap((line) => line.slice(1).map((q, i) => distToSegment(p, line[i], q))))
+  const side = off('right') <= off('left') ? 'right' : 'left'
+  return off(side) <= reach ? { wall, side } : null
+}
+
+/**
+ * The end of the one selected wall whose line across is under a point of the canvas, which a
+ * press drags along the wall to make it longer or shorter, its direction kept: a free end, or one
+ * where it meets another wall and that line is drawn (the step between two walls in line), the
+ * corner then going with it. Only a straight wall's end. The point at the end still moves it anywhere.
+ */
+export function endAt(c: Canvas, at: Vec2): { wall: NodeOf<'wall'>; end: 'a' | 'b' } | null {
+  const s = get()
+  const wall = s.tool === 'select' && s.selection.length === 1 ? s.doc.nodes[s.selection[0]] : undefined
+  if (wall?.type !== 'wall' || wall.bulge || wall.thickness * s.view.zoom < FACE_MIN || dist(wall.a, wall.b) < 1e-6) return null
+  if (c.scene.find((item) => item.id === wall.id)?.locked) return null
+  const p = toWorld(at, s.view)
+  const reach = Math.min(5, (wall.thickness * s.view.zoom) / 4) / s.view.zoom
+  for (const end of ['a', 'b'] as const) {
+    if (wallEndsOf(s.doc, wall, end).length !== 1 && !endLineShown(s.doc, wall, end)) continue
+    if (dist({ x: wall[end].x * s.view.zoom + s.view.x, y: wall[end].y * s.view.zoom + s.view.y }, at) <= END_POINT) continue
+    if (wallEdgeLines(wall, s.doc, registry, end).some((line) => line.slice(1).some((q, i) => distToSegment(p, line[i], q) <= reach))) return { wall, end }
+  }
+  return null
+}
+
+/**
+ * The edge of what the one selected view line sees under a point of the canvas, within a few
+ * pixels: its handle (0 its far side, 7 the line, 8 and 9 the sides at its start and end) and its
+ * two ends, dragged across as a wall's face is.
+ */
+export function viewEdgeAt(c: Canvas, at: Vec2): { index: number; edge: [Vec2, Vec2] } | null {
+  const { view, doc, selection } = get()
+  const node = selection.length === 1 ? doc.nodes[selection[0]] : undefined
+  if (node?.type !== 'elevation' || c.handles.length !== 10) return null
+  const toScreen = (p: Vec2) => ({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y })
+  const [a, b, farB, farA] = c.handles.slice(3, 7)
+  const edges: [number, Vec2, Vec2][] = [[7, a, b], [0, farA, farB], [8, farA, a], [9, b, farB]]
+  let best: { index: number; edge: [Vec2, Vec2] } | null = null
+  let nearest = 6
+  for (const [index, p, q] of edges) {
+    const off = distToSegment(at, toScreen(p), toScreen(q))
+    if (off < nearest) {
+      nearest = off
+      best = { index, edge: [p, q] }
+    }
+  }
+  return best
+}
+
+/** Whether a point of the canvas is on a handle of the one selected view line: a corner, an arrow or an edge of what it sees. */
+export function viewLineHandleAt(c: Canvas, at: Vec2): boolean {
+  const { doc, selection, tool } = get()
+  return tool === 'select' && selection.length === 1 && doc.nodes[selection[0]]?.type === 'elevation' && handleAt(c, at) >= 0
+}
+
+/** The handle of the one selected object under a point of the canvas, as its index, or -1. */
+export function handleAt(c: Canvas, at: Vec2): number {
+  const { view, doc, selection } = get()
+  const toScreen = (p: Vec2) => ({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y })
+  // The ends of a selected view line are taken by the arrow drawn at each, anywhere along it (`viewArrow`).
+  const node = selection.length === 1 ? doc.nodes[selection[0]] : undefined
+  if (node?.type === 'elevation' && c.handles.length === 10) {
+    // The corners of what it sees first, taken a little further off than an edge is, so that the
+    // edges meeting there do not take them; then the arrows at its ends, then its edges, anywhere along.
+    const point = [3, 4, 5, 6].find((index) => dist(toScreen(c.handles[index]), at) < 10)
+    if (point !== undefined) return point
+    for (const [index, end] of [[1, 'a'], [2, 'b']] as const) {
+      const arrow = viewArrow(node.a, node.b, end, toScreen)
+      if (arrow && distToSegment(at, arrow.from, arrow.tip) < 7) return index
+    }
+    return viewEdgeAt(c, at)?.index ?? -1
+  }
+  return c.handles.findIndex((h) => dist(toScreen(h), at) < 7)
+}
+
+/** The flip control of the one selected door or window under a point of the canvas (`flipArrows`), or null. */
+export function flipAt(at: Vec2): FlipArrow['what'] | null {
+  const { doc, selection, tool } = get()
+  if (tool !== 'select' || selection.length !== 1 || lockedAmong(doc, selection)) return null
+  return flipArrowAt(flipArrows(doc, doc.nodes[selection[0]], registry, onScreen), at)
+}

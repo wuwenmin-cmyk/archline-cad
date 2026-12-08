@@ -1,0 +1,13 @@
+﻿{
+    "id":  "tile-grey-marble",
+    "surface":  [
+                    "floor",
+                    "wall"
+                ],
+    "file":  "tile-grey-marble.jpg",
+    "pixels":  "2509x1671",
+    "name":  "灰色大理石 / 意式地砖墙砖",
+    "type":  "stone",
+    "realSizeMm":  null,
+    "note":  "Scale is set in the Fill; this file is one repeat."
+}

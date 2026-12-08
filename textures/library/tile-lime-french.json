@@ -1,0 +1,13 @@
+﻿{
+    "id":  "tile-lime-french",
+    "surface":  [
+                    "floor",
+                    "wall"
+                ],
+    "file":  "tile-lime-french.jpg",
+    "pixels":  "2048x2048",
+    "name":  "法式哑光砖 / 莱姆石拼接",
+    "type":  "tile",
+    "realSizeMm":  null,
+    "note":  "Scale is set in the Fill; this file is one repeat."
+}

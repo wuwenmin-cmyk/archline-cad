@@ -1,0 +1,23 @@
+{
+  "format": "opencalque",
+  "version": 2,
+  "id": "warehouse.kitchen",
+  "name": "Kitchen",
+  "unit": "mm",
+  "layers": {
+    "layer_1": {
+      "id": "layer_1",
+      "name": "Layer 1",
+      "order": "a0"
+    }
+  },
+  "nodes": {
+    "page_1": {
+      "id": "page_1",
+      "type": "page",
+      "name": "Page 1",
+      "parent": null,
+      "order": "a0"
+    }
+  }
+}

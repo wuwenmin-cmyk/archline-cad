@@ -1,0 +1,434 @@
+{
+  "format": "opencalque-extension",
+  "formatVersion": 1,
+  "id": "opencalque.furniture",
+  "name": "Adjustable furniture",
+  "version": "1.8.0",
+  "author": "OpenCalque",
+  "description": "Tables, beds and shelving whose size and number of seats or bays you set.",
+  "translations": {
+    "fr": {
+      "Adjustable furniture": "Mobilier ajustable",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "Tables, lits et étagères dont vous réglez la taille et le nombre de places ou de travées.",
+      "Table with chairs": "Table avec chaises",
+      "Single bed": "Lit simple",
+      "Double bed": "Lit double",
+      "Shelving unit": "Étagère",
+      "Length": "Longueur",
+      "Width": "Largeur",
+      "Depth": "Profondeur",
+      "Seats": "Places",
+      "Bays": "Travées",
+      "Curtain": "Rideau",
+      "Two panels": "Deux pans",
+      "Opened": "Ouverture",
+      "Rail height": "Hauteur du rail",
+      "Distance from wall": "Distance au mur"
+    },
+    "es": {
+      "Adjustable furniture": "Mobiliario ajustable",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "Mesas, camas y estanterías cuyo tamaño y número de plazas o módulos usted define.",
+      "Table with chairs": "Mesa con sillas",
+      "Single bed": "Cama individual",
+      "Double bed": "Cama doble",
+      "Shelving unit": "Estantería",
+      "Length": "Longitud",
+      "Width": "Ancho",
+      "Depth": "Fondo",
+      "Seats": "Plazas",
+      "Bays": "Módulos",
+      "Curtain": "Cortina",
+      "Two panels": "Dos paños",
+      "Opened": "Apertura",
+      "Rail height": "Altura del riel",
+      "Distance from wall": "Distancia a la pared"
+    },
+    "de": {
+      "Adjustable furniture": "Anpassbare Möbel",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "Tische, Betten und Regale, deren Größe und Anzahl der Plätze oder Felder Sie festlegen.",
+      "Table with chairs": "Tisch mit Stühlen",
+      "Single bed": "Einzelbett",
+      "Double bed": "Doppelbett",
+      "Shelving unit": "Regal",
+      "Length": "Länge",
+      "Width": "Breite",
+      "Depth": "Tiefe",
+      "Seats": "Plätze",
+      "Bays": "Felder",
+      "Curtain": "Vorhang",
+      "Two panels": "Zweiteilig",
+      "Opened": "Öffnung",
+      "Rail height": "Schienenhöhe",
+      "Distance from wall": "Wandabstand"
+    },
+    "zh": {
+      "Adjustable furniture": "可调家具",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "可设置尺寸及座位数或格数的桌子、床和置物架。",
+      "Table with chairs": "桌椅",
+      "Single bed": "单人床",
+      "Double bed": "双人床",
+      "Shelving unit": "置物架",
+      "Length": "长度",
+      "Width": "宽度",
+      "Depth": "深度",
+      "Seats": "座位数",
+      "Bays": "格数",
+      "Curtain": "窗帘",
+      "Two panels": "双开",
+      "Opened": "开启",
+      "Rail height": "轨道高度",
+      "Distance from wall": "离墙距离"
+    },
+    "ja": {
+      "Adjustable furniture": "サイズ可変の家具",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "サイズや席数・棚の数を設定できるテーブル、ベッド、棚。",
+      "Table with chairs": "テーブルといす",
+      "Single bed": "シングルベッド",
+      "Double bed": "ダブルベッド",
+      "Shelving unit": "棚",
+      "Length": "長さ",
+      "Width": "幅",
+      "Depth": "奥行き",
+      "Seats": "席数",
+      "Bays": "棚の数",
+      "Curtain": "カーテン",
+      "Two panels": "両開き",
+      "Opened": "開き",
+      "Rail height": "レールの高さ",
+      "Distance from wall": "壁からの距離"
+    },
+    "ko": {
+      "Adjustable furniture": "크기 조절 가구",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "크기와 좌석 수 또는 칸 수를 정할 수 있는 테이블, 침대, 선반.",
+      "Table with chairs": "테이블과 의자",
+      "Single bed": "싱글 침대",
+      "Double bed": "더블 침대",
+      "Shelving unit": "선반",
+      "Length": "길이",
+      "Width": "너비",
+      "Depth": "깊이",
+      "Seats": "좌석 수",
+      "Bays": "칸 수",
+      "Curtain": "커튼",
+      "Two panels": "양개",
+      "Opened": "열림",
+      "Rail height": "레일 높이",
+      "Distance from wall": "벽과의 거리"
+    },
+    "tr": {
+      "Adjustable furniture": "Ayarlanabilir mobilya",
+      "Tables, beds and shelving whose size and number of seats or bays you set.": "Boyutunu ve oturma yeri ya da bölme sayısını ayarladığınız masalar, yataklar ve raflar.",
+      "Table with chairs": "Sandalyeli masa",
+      "Single bed": "Tek kişilik yatak",
+      "Double bed": "Çift kişilik yatak",
+      "Shelving unit": "Raf ünitesi",
+      "Length": "Uzunluk",
+      "Width": "Genişlik",
+      "Depth": "Derinlik",
+      "Seats": "Oturma yerleri",
+      "Bays": "Bölmeler",
+      "Curtain": "Perde",
+      "Two panels": "İki kanat",
+      "Opened": "Açıklık",
+      "Rail height": "Ray yüksekliği",
+      "Distance from wall": "Duvara uzaklık"
+    }
+  },
+  "objects": [
+    {
+      "kind": "furn.table",
+      "height": "750",
+      "category": "dining",
+      "label": "Table with chairs",
+      "params": [
+        { "key": "length", "label": "Length", "type": "number", "default": 1800, "unit": "length" },
+        { "key": "width", "label": "Width", "type": "number", "default": 900, "unit": "length" },
+        { "key": "seats", "label": "Seats", "type": "number", "default": 6 }
+      ],
+      "box": { "width": "length", "height": "width" },
+      "draw": [
+        { "closed": true, "path": [[0, 0], ["length", 0], ["length", "width"], [0, "width"]] },
+        {
+          "repeat": { "count": "max(1, floor(seats / 2))" },
+          "closed": true,
+          "radius": 50,
+          "path": [
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", -454],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", -454],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", -50],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", -50]
+          ]
+        },
+        {
+          "repeat": { "count": "max(1, floor(seats / 2))" },
+          "closed": true,
+          "radius": 22,
+          "path": [
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 193.6", -501.1],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 130.1", -517.1],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 65.4", -526.8],
+            ["(i + 0.5) * length / max(1, floor(seats / 2))", -530],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 65.4", -526.8],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 130.1", -517.1],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 193.6", -501.1],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 180.7", -459],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 121.4", -474],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 61.1", -483],
+            ["(i + 0.5) * length / max(1, floor(seats / 2))", -486],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 61.1", -483],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 121.4", -474],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 180.7", -459]
+          ]
+        },
+        {
+          "repeat": { "count": "max(1, floor(seats / 2))" },
+          "closed": true,
+          "radius": 50,
+          "path": [
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", "width + 50"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", "width + 50"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", "width + 454"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", "width + 454"]
+          ]
+        },
+        {
+          "repeat": { "count": "max(1, floor(seats / 2))" },
+          "closed": true,
+          "radius": 22,
+          "path": [
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 193.6", "width + 501.1"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 130.1", "width + 517.1"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 65.4", "width + 526.8"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2))", "width + 530"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 65.4", "width + 526.8"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 130.1", "width + 517.1"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 193.6", "width + 501.1"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 180.7", "width + 459"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 121.4", "width + 474"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) + 61.1", "width + 483"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2))", "width + 486"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 61.1", "width + 483"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 121.4", "width + 474"],
+            ["(i + 0.5) * length / max(1, floor(seats / 2)) - 180.7", "width + 459"]
+          ]
+        }
+      ],
+      "solids": [
+        {"path": [[0, 0], ["length", 0], ["length", "width"], [0, "width"]], "bottom": 720, "top": 750},
+        {"path": [[40, 40], [100, 40], [100, 100], [40, 100]], "bottom": 0, "top": 720},
+        {"path": [[40, "width - 100"], [100, "width - 100"], [100, "width - 40"], [40, "width - 40"]], "bottom": 0, "top": 720},
+        {"path": [["length - 100", 40], ["length - 40", 40], ["length - 40", 100], ["length - 100", 100]], "bottom": 0, "top": 720},
+        {"path": [["length - 100", "width - 100"], ["length - 40", "width - 100"], ["length - 40", "width - 40"], ["length - 100", "width - 40"]], "bottom": 0, "top": 720},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -500], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", -500], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", -470], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -470]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -100], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", -100], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", -70], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -70]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", -500], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -500], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -470], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", -470]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", -100], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -100], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -70], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", -70]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "radius": 50, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", -454], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", -454], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", -50], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", -50]], "bottom": 410, "top": 450},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "radius": 22, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 193.6", -501.1], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 130.1", -517.1], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 65.4", -526.8], ["(i + 0.5) * length / max(1, floor(seats / 2))", -530], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 65.4", -526.8], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 130.1", -517.1], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 193.6", -501.1], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 180.7", -459], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 121.4", -474], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 61.1", -483], ["(i + 0.5) * length / max(1, floor(seats / 2))", -486], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 61.1", -483], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 121.4", -474], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 180.7", -459]], "bottom": 450, "top": 880},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", "width + 500"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", "width + 500"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", "width + 470"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", "width + 470"]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", "width + 100"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", "width + 100"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 170", "width + 70"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", "width + 70"]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", "width + 500"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", "width + 500"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", "width + 470"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", "width + 470"]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", "width + 100"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", "width + 100"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", "width + 70"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 170", "width + 70"]], "bottom": 0, "top": 410},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "radius": 50, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", "width + 454"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", "width + 454"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 225", "width + 50"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 225", "width + 50"]], "bottom": 410, "top": 450},
+        {"repeat": {"count": "max(1, floor(seats / 2))"}, "radius": 22, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 193.6", "width + 501.1"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 130.1", "width + 517.1"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 65.4", "width + 526.8"], ["(i + 0.5) * length / max(1, floor(seats / 2))", "width + 530"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 65.4", "width + 526.8"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 130.1", "width + 517.1"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 193.6", "width + 501.1"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 180.7", "width + 459"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 121.4", "width + 474"], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 61.1", "width + 483"], ["(i + 0.5) * length / max(1, floor(seats / 2))", "width + 486"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 61.1", "width + 483"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 121.4", "width + 474"], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 180.7", "width + 459"]], "bottom": 450, "top": 880}
+      ],
+      "front": [
+        { "closed": true, "path": [[0, -720], ["length", -720], ["length", -750], [0, -750]] },
+        { "closed": true, "path": [[40, 0], [100, 0], [100, -720], [40, -720]] },
+        { "closed": true, "path": [["length - 100", 0], ["length - 40", 0], ["length - 40", -720], ["length - 100", -720]] },
+        { "repeat": { "count": "max(1, floor(seats / 2))" }, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -750], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -900], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -900], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -750]] }
+      ],
+      "side": [
+        { "closed": true, "path": [[0, -720], ["width", -720], ["width", -750], [0, -750]] },
+        { "closed": true, "path": [[40, 0], [100, 0], [100, -720], [40, -720]] },
+        { "closed": true, "path": [["width - 100", 0], ["width - 40", 0], ["width - 40", -720], ["width - 100", -720]] },
+        { "closed": true, "path": [[-454, -430], [-50, -430], [-50, -470], [-454, -470]] },
+        { "path": [[-434, 0], [-434, -430]] },
+        { "path": [[-70, 0], [-70, -430]] },
+        { "closed": true, "path": [[-454, -470], [-424, -470], [-424, -900], [-454, -900]] },
+        { "closed": true, "path": [["width + 50", -430], ["width + 454", -430], ["width + 454", -470], ["width + 50", -470]] },
+        { "path": [["width + 50 + 20", 0], ["width + 50 + 20", -430]] },
+        { "path": [["width + 454 - 20", 0], ["width + 454 - 20", -430]] },
+        { "closed": true, "path": [["width + 424", -470], ["width + 454", -470], ["width + 454", -900], ["width + 424", -900]] }
+      ],
+      "back": [
+        { "closed": true, "path": [[0, -720], ["length", -720], ["length", -750], [0, -750]] },
+        { "closed": true, "path": [[40, 0], [100, 0], [100, -720], [40, -720]] },
+        { "closed": true, "path": [["length - 100", 0], ["length - 40", 0], ["length - 40", -720], ["length - 100", -720]] },
+        { "repeat": { "count": "max(1, floor(seats / 2))" }, "path": [["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -750], ["(i + 0.5) * length / max(1, floor(seats / 2)) - 200", -900], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -900], ["(i + 0.5) * length / max(1, floor(seats / 2)) + 200", -750]] }
+      ]
+    },
+    {
+      "kind": "furn.bed.single",
+      "mount": { "on": "floor" },
+      "height": "500",
+      "category": "bedroom",
+      "label": "Single bed",
+      "params": [
+        { "key": "width", "label": "Width", "type": "number", "default": 900, "unit": "length" },
+        { "key": "length", "label": "Length", "type": "number", "default": 1900, "unit": "length" }
+      ],
+      "box": { "width": "width", "height": "length" },
+      "draw": [
+        { "closed": true, "radius": 25, "path": [[0, 0], ["width", 0], ["width", "length"], [0, "length"]] },
+        { "path": [[0, 50], ["width", 50]] },
+        {
+          "repeat": { "count": "width >= 1400 ? 2 : 1" },
+          "closed": true,
+          "radius": 90,
+          "path": [
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60)", 100],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60) + max(1, (width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1))", 100],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60) + max(1, (width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1))", 480],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60)", 480]
+          ]
+        },
+        { "path": [[0, 620], ["width - min(500, width * 0.3)", 620]] },
+        {
+          "closed": true,
+          "path": [
+            ["width - min(500, width * 0.3)", 620],
+            ["width", "620 + min(500, width * 0.3)"],
+            ["width - min(500, width * 0.3)", "620 + min(500, width * 0.3)"]
+          ]
+        }
+      ],
+      "front": [
+        { "closed": true, "path": [[0, 0], [60, 0], [60, -100], [0, -100]] },
+        { "closed": true, "path": [["width - 60", 0], ["width", 0], ["width", -100], ["width - 60", -100]] },
+        { "closed": true, "path": [[0, -100], ["width", -100], ["width", -300], [0, -300]] },
+        { "radius": 40, "closed": true, "path": [[10, -300], ["width - 10", -300], ["width - 10", -500], [10, -500]] },
+        { "path": [[0, -500], [0, -1000], ["width", -1000], ["width", -500]] }
+      ],
+      "side": [
+        { "closed": true, "path": [[0, 0], [50, 0], [50, -1000], [0, -1000]] },
+        { "closed": true, "path": [[50, -100], ["length", -100], ["length", -300], [50, -300]] },
+        { "closed": true, "path": [[50, 0], [110, 0], [110, -100], [50, -100]] },
+        { "closed": true, "path": [["length - 60", 0], ["length", 0], ["length", -100], ["length - 60", -100]] },
+        { "radius": 40, "closed": true, "path": [[60, -300], ["length - 10", -300], ["length - 10", -500], [60, -500]] },
+        { "radius": 40, "closed": true, "path": [[100, -500], [480, -500], [480, -590], [100, -590]] }
+      ]
+    },
+    {
+      "kind": "furn.bed",
+      "mount": { "on": "floor" },
+      "height": "500",
+      "category": "bedroom",
+      "label": "Double bed",
+      "params": [
+        { "key": "width", "label": "Width", "type": "number", "default": 1600, "unit": "length" },
+        { "key": "length", "label": "Length", "type": "number", "default": 2000, "unit": "length" }
+      ],
+      "box": { "width": "width", "height": "length" },
+      "draw": [
+        { "closed": true, "radius": 25, "path": [[0, 0], ["width", 0], ["width", "length"], [0, "length"]] },
+        { "path": [[0, 50], ["width", 50]] },
+        {
+          "repeat": { "count": "width >= 1400 ? 2 : 1" },
+          "closed": true,
+          "radius": 90,
+          "path": [
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60)", 100],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60) + max(1, (width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1))", 100],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60) + max(1, (width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1))", 480],
+            ["80 + i * ((width - 160 - ((width >= 1400 ? 2 : 1) - 1) * 60) / (width >= 1400 ? 2 : 1) + 60)", 480]
+          ]
+        },
+        { "path": [[0, 620], ["width - min(500, width * 0.3)", 620]] },
+        {
+          "closed": true,
+          "path": [
+            ["width - min(500, width * 0.3)", 620],
+            ["width", "620 + min(500, width * 0.3)"],
+            ["width - min(500, width * 0.3)", "620 + min(500, width * 0.3)"]
+          ]
+        }
+      ],
+      "front": [
+        { "closed": true, "path": [[0, 0], [60, 0], [60, -100], [0, -100]] },
+        { "closed": true, "path": [["width - 60", 0], ["width", 0], ["width", -100], ["width - 60", -100]] },
+        { "closed": true, "path": [[0, -100], ["width", -100], ["width", -300], [0, -300]] },
+        { "radius": 40, "closed": true, "path": [[10, -300], ["width - 10", -300], ["width - 10", -500], [10, -500]] },
+        { "path": [[0, -500], [0, -1000], ["width", -1000], ["width", -500]] }
+      ],
+      "side": [
+        { "closed": true, "path": [[0, 0], [50, 0], [50, -1000], [0, -1000]] },
+        { "closed": true, "path": [[50, -100], ["length", -100], ["length", -300], [50, -300]] },
+        { "closed": true, "path": [[50, 0], [110, 0], [110, -100], [50, -100]] },
+        { "closed": true, "path": [["length - 60", 0], ["length", 0], ["length", -100], ["length - 60", -100]] },
+        { "radius": 40, "closed": true, "path": [[60, -300], ["length - 10", -300], ["length - 10", -500], [60, -500]] },
+        { "radius": 40, "closed": true, "path": [[100, -500], [480, -500], [480, -590], [100, -590]] }
+      ]
+    },
+    {
+      "kind": "furn.shelf",
+      "mount": { "on": "floor" },
+      "height": "2000",
+      "category": "living",
+      "label": "Shelving unit",
+      "params": [
+        { "key": "length", "label": "Length", "type": "number", "default": 2000, "unit": "length" },
+        { "key": "depth", "label": "Depth", "type": "number", "default": 400, "unit": "length" },
+        { "key": "bays", "label": "Bays", "type": "number", "default": 4 }
+      ],
+      "box": { "width": "length", "height": "depth" },
+      "draw": [
+        { "closed": true, "path": [[0, 0], ["length", 0], ["length", "depth"], [0, "depth"]] },
+        { "repeat": { "count": "max(0, bays - 1)" }, "path": [["(i + 1) * length / max(1, bays)", 0], ["(i + 1) * length / max(1, bays)", "depth"]] },
+        { "dash": [5, 4], "path": [[0, 0], ["length", "depth"]] }
+      ],
+      "front": [
+        { "closed": true, "path": [[0, 0], ["length", 0], ["length", -2000], [0, -2000]] },
+        { "repeat": { "count": "max(0, bays - 1)" }, "path": [["(i + 1) * length / max(1, bays)", 0], ["(i + 1) * length / max(1, bays)", -2000]] },
+        { "repeat": { "count": 5 }, "path": [[0, "-(i + 1) * 2000 / 6"], ["length", "-(i + 1) * 2000 / 6"]] }
+      ],
+      "side": [
+        { "closed": true, "path": [[0, 0], ["depth", 0], ["depth", -2000], [0, -2000]] },
+        { "repeat": { "count": 5 }, "path": [[0, "-(i + 1) * 2000 / 6"], ["depth", "-(i + 1) * 2000 / 6"]] }
+      ]
+    },
+    {
+      "kind": "furn.curtain",
+      "mount": {"on": "floor"},
+      "height": "railHeight",
+      "category": "living",
+      "label": "Curtain",
+      "params": [
+        {"key": "length", "label": "Length", "type": "number", "default": 2000, "unit": "length"},
+        {"key": "double", "label": "Two panels", "type": "boolean", "default": true},
+        {"key": "opened", "label": "Opened", "type": "number", "default": 100, "unit": "percent"},
+        {"key": "railHeight", "label": "Rail height", "type": "number", "default": 2500, "unit": "length"},
+        {"key": "gap", "label": "Distance from wall", "type": "number", "default": 120, "unit": "length"}
+      ],
+      "size": {"x": "length"},
+      "draw": [
+        {"path": [[0, "gap"],["length", "gap"]]},
+        {"path": [[60,0],[60, "gap"]]},
+        {"path": [["length - 60",0],["length - 60", "gap"]]},
+        {"ellipse": {"cx": 0, "cy": "gap", "rx": 15, "ry": 15}},
+        {"ellipse": {"cx": "length", "cy": "gap", "rx": 15, "ry": 15}},
+        {"repeat": {"count": "max(2, round((double ? length / 2 : length) / 100))"}, "path": [["i * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["(i + 0.1667) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.5 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 0.3333) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.866 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 1 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 0.6667) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.866 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 0.8333) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.5 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"]]},
+        {"when": "double", "repeat": {"count": "max(2, round((double ? length / 2 : length) / 100))"}, "path": [["length - i * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["length - (i + 0.1667) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.5 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 0.3333) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.866 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 1 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 0.6667) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.866 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 0.8333) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - 0.5 * (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"]]}
+      ],
+      "front": [
+        {"closed": true, "path": [[-15, "-railHeight - 10"],["length + 15", "-railHeight - 10"],["length + 15", "-railHeight + 10"],[-15, "-railHeight + 10"]]},
+        {"closed": true, "path": [[0, "-railHeight + 10"],["(double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)", "-railHeight + 10"],["(double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)",-10],[0,-10]]},
+        {"repeat": {"count": "floor(max(2, round((double ? length / 2 : length) / 100)) / 2)"}, "path": [["(2 * i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "-railHeight + 10"],["(2 * i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))",-10]]},
+        {"when": "double", "closed": true, "path": [["length - (double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)", "-railHeight + 10"],["length", "-railHeight + 10"],["length",-10],["length - (double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)",-10]]},
+        {"when": "double", "repeat": {"count": "floor(max(2, round((double ? length / 2 : length) / 100)) / 2)"}, "path": [["length - (2 * i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "-railHeight + 10"],["length - (2 * i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))",-10]]}
+      ],
+      "side": [
+        {"path": [[0, "-railHeight"],["gap", "-railHeight"]]},
+        {"ellipse": {"cx": "gap", "cy": "-railHeight", "rx": 10, "ry": 10}},
+        {"closed": true, "path": [["gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4))", "-railHeight + 10"],["gap + (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4))", "-railHeight + 10"],["gap + (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4))",-10],["gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4))",-10]]}
+      ],
+      "solids": [
+        {"path": [[-15, "gap - 10"],["length + 15", "gap - 10"],["length + 15", "gap + 10"],[-15, "gap + 10"]], "bottom": "railHeight - 10", "top": "railHeight + 10", "finish": "metal"},
+        {"path": [[50,0],[70,0],[70, "gap"],[50, "gap"]], "bottom": "railHeight + 10", "top": "railHeight + 25", "finish": "metal"},
+        {"path": [["length - 70",0],["length - 50",0],["length - 50", "gap"],["length - 70", "gap"]], "bottom": "railHeight + 10", "top": "railHeight + 25", "finish": "metal"},
+        {"repeat": {"count": "max(2, round((double ? length / 2 : length) / 100))"}, "path": [["i * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["(i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["(i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["(i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4) - 10) * cos(180 * i)"]], "bottom": 10, "top": "railHeight - 15"},
+        {"when": "double", "repeat": {"count": "max(2, round((double ? length / 2 : length) / 100))"}, "path": [["length - i * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["length - (i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4)) * cos(180 * i)"],["length - (i + 1) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap"],["length - (i + 0.5) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100)))", "gap - (sqrt(((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) * ((double ? length / 2 : length) / max(2, round((double ? length / 2 : length) / 100))) / 4 + 900 - (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) * (((double ? length / 2 : length) * (1 - 0.85 * min(100, max(0, opened)) / 100)) / max(2, round((double ? length / 2 : length) / 100))) / 4) - 10) * cos(180 * i)"]], "bottom": 10, "top": "railHeight - 15"}
+      ]
+    }
+  ]
+}

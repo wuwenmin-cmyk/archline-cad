@@ -1,0 +1,13 @@
+﻿{
+    "id":  "stone-lime",
+    "surface":  [
+                    "floor",
+                    "wall"
+                ],
+    "file":  "stone-lime.jpg",
+    "pixels":  "1000x1000",
+    "name":  "中古莱姆石",
+    "type":  "stone",
+    "realSizeMm":  null,
+    "note":  "Scale is set in the Fill; this file is one repeat."
+}

@@ -1,0 +1,139 @@
+[2m22:05:25[22m [31m[1m[vite][22m[39m [31mInternal server error: C:\Users\81344\Documents\deepseek-harness\default-workspace\chijian-next\apps\web\src\panels\LeftPanel.tsx: Unterminated string constant. (127:29)
+
+[0m [90m 125 |[31m       [33m<[31m[33mdiv[31m className[33m=[31m[32m"fill-textures-head"[31m[33m>[31m
+ [90m 126 |[31m         [33m<[31m[33mh3[31m[33m>[31m{t([32m'Textures'[31m)}[33m<[31m[33m/[31m[33mh3[31m[33m>[31m
+[31m[1m>[22m[31m[90m 127 |[31m         [33m<[31m[33mIconButton[31m title[33m=[31m{t([32m'Add a texture image鈥?)} onClick={() => input.current?.click()}>[31m
+ [90m     |[31m                              [31m[1m^[22m[31m
+ [90m 128 |[31m           [33m<[31m[33mPlus[31m size[33m=[31m{[35m13[31m} [33m/[31m[33m>[31m
+ [90m 129 |[31m         [33m<[31m[33m/[31m[33mIconButton[31m[33m>[31m
+ [90m 130 |[31m       [33m<[31m[33m/[31m[33mdiv[31m[33m>[31m[0m[39m
+  Plugin: [35mvite:react-babel[39m
+  File: [36mC:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/panels/LeftPanel.tsx[39m:127:29
+[33m  128 |            <Plus size={13} />
+  129 |          </IconButton>
+  130 |        </div>
+      |            ^
+  131 |        <input ref={input} type="file" accept="image/jpeg,image/png" hidden onChange={(e) => void add(e.target.files?.[...
+  132 |        {list.length === 0 && <p className="hint">{t('No textures match')}</p>}[39m
+      at constructor (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:369:19)
+      at TypeScriptParserMixin.raise (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:6622:19)
+      at Object.unterminated (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:5687:20)
+      at readStringContents (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:5429:16)
+      at TypeScriptParserMixin.readString (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:6521:9)
+      at TypeScriptParserMixin.getTokenFromCode (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:6281:14)
+      at TypeScriptParserMixin.getTokenFromCode (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4815:11)
+      at TypeScriptParserMixin.getTokenFromCode (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10010:11)
+      at TypeScriptParserMixin.nextToken (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:5805:10)
+      at TypeScriptParserMixin.next (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:5715:10)
+      at TypeScriptParserMixin.parseCoverCallAndAsyncArrowHead (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11200:10)
+      at TypeScriptParserMixin.parseSubscript (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11146:19)
+      at TypeScriptParserMixin.parseSubscript (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9295:18)
+      at TypeScriptParserMixin.parseSubscripts (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11120:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11111:17)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11092:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11072:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9860:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10925:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10930:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10907:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10857:21)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9809:20)
+      at TypeScriptParserMixin.parseExpressionBase (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10810:23)
+      at C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10806:39
+      at TypeScriptParserMixin.allowInAnd (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:12460:12)
+      at TypeScriptParserMixin.parseExpression (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10806:17)
+      at TypeScriptParserMixin.jsxParseExpressionContainer (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4650:31)
+      at TypeScriptParserMixin.jsxParseAttributeValue (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4622:21)
+      at TypeScriptParserMixin.jsxParseAttribute (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4671:38)
+      at TypeScriptParserMixin.jsxParseOpeningElementAfterName (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4685:28)
+      at TypeScriptParserMixin.jsxParseOpeningElementAfterName (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10066:18)
+      at TypeScriptParserMixin.jsxParseOpeningElementAt (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4680:17)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4704:33)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4716:32)
+      at TypeScriptParserMixin.jsxParseElementAt (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4716:32)
+      at TypeScriptParserMixin.jsxParseElement (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4767:17)
+      at TypeScriptParserMixin.parseExprAtom (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:4777:19)
+      at TypeScriptParserMixin.parseExprSubscripts (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11107:23)
+      at TypeScriptParserMixin.parseUpdate (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11092:21)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:11072:23)
+      at TypeScriptParserMixin.parseMaybeUnary (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9860:18)
+      at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10925:61)
+      at TypeScriptParserMixin.parseExprOps (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10930:23)
+      at TypeScriptParserMixin.parseMaybeConditional (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10907:23)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10857:21)
+      at C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9798:39
+      at TypeScriptParserMixin.tryParse (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:6930:20)
+      at TypeScriptParserMixin.parseMaybeAssign (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:9798:18)
+      at C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\@babel+parser@7.29.9\node_modules\@babel\parser\lib\index.js:10826:39
+[2m22:09:36[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Transform failed with 1 error:
+C:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts:104:109: ERROR: Unterminated regular expression
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts[39m:104:109
+[33m  
+  [33mUnterminated regular expression[33m
+  103 |    if (/kitchen|hob|sink|oven|fridge|refrigerator|鐏跺彴|鐏秥姘存Ы|鍘ㄦ埧|鍐扮|姗辨煖/.test(lower)) return 'kitchen'
+  104 |    if (/light|lamp|chandelier|鍚婄伅|鍚搁《鐏瘄鍙扮伅|鐏叿|鐏?.test(lower)) return 'lighting'
+  105 |    if (/appliance|washing|washer|dryer|air condition|aircon|绌鸿皟|娲楄。|鐢靛櫒/.test(lower)) return 'appliances'
+      |                               ^
+  106 |    if (/column|pillar|鏌?.test(lower)) return 'columns'
+  107 |    if (/chair|table|sofa|bed|cabinet|desk|shelf|furniture|瀹跺叿|妞厊妗寍娌欏彂|搴妡鏌渱鍑爘鍑?.test(lower)) {
+  [39m
+[2m22:09:36[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 1 error:
+C:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts:104:109: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts[39m:104:109
+[33m  
+  [33mUnterminated regular expression[33m
+  103 |    if (/kitchen|hob|sink|oven|fridge|refrigerator|鐏跺彴|鐏秥姘存Ы|鍘ㄦ埧|鍐扮|姗辨煖/.test(lower)) return 'kitchen'
+  104 |    if (/light|lamp|chandelier|鍚婄伅|鍚搁《鐏瘄鍙扮伅|鐏叿|鐏?.test(lower)) return 'lighting'
+  105 |    if (/appliance|washing|washer|dryer|air condition|aircon|绌鸿皟|娲楄。|鐢靛櫒/.test(lower)) return 'appliances'
+      |                               ^
+  106 |    if (/column|pillar|鏌?.test(lower)) return 'columns'
+  107 |    if (/chair|table|sofa|bed|cabinet|desk|shelf|furniture|瀹跺叿|妞厊妗寍娌欏彂|搴妡鏌渱鍑爘鍑?.test(lower)) {
+  [39m
+      at failureErrorWithLog (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1752:15)
+      at C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1019:50
+      at responseCallbacks.<computed> (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:886:9)
+      at handleIncomingPacket (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:941:12)
+      at Socket.readFromStdout (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+      at Socket.emit (node:events:514:28)
+      at addChunk (node:internal/streams/readable:568:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:519:3)
+      at Readable.push (node:internal/streams/readable:399:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+[2m22:09:36[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Transform failed with 1 error:
+C:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts:104:109: ERROR: Unterminated regular expression
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts[39m:104:109
+[33m  
+  [33mUnterminated regular expression[33m
+  103 |    if (/kitchen|hob|sink|oven|fridge|refrigerator|鐏跺彴|鐏秥姘存Ы|鍘ㄦ埧|鍐扮|姗辨煖/.test(lower)) return 'kitchen'
+  104 |    if (/light|lamp|chandelier|鍚婄伅|鍚搁《鐏瘄鍙扮伅|鐏叿|鐏?.test(lower)) return 'lighting'
+  105 |    if (/appliance|washing|washer|dryer|air condition|aircon|绌鸿皟|娲楄。|鐢靛櫒/.test(lower)) return 'appliances'
+      |                               ^
+  106 |    if (/column|pillar|鏌?.test(lower)) return 'columns'
+  107 |    if (/chair|table|sofa|bed|cabinet|desk|shelf|furniture|瀹跺叿|妞厊妗寍娌欏彂|搴妡鏌渱鍑爘鍑?.test(lower)) {
+  [39m
+[2m22:09:36[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 1 error:
+C:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts:104:109: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/81344/Documents/deepseek-harness/default-workspace/chijian-next/apps/web/src/componentCategories.ts[39m:104:109
+[33m  
+  [33mUnterminated regular expression[33m
+  103 |    if (/kitchen|hob|sink|oven|fridge|refrigerator|鐏跺彴|鐏秥姘存Ы|鍘ㄦ埧|鍐扮|姗辨煖/.test(lower)) return 'kitchen'
+  104 |    if (/light|lamp|chandelier|鍚婄伅|鍚搁《鐏瘄鍙扮伅|鐏叿|鐏?.test(lower)) return 'lighting'
+  105 |    if (/appliance|washing|washer|dryer|air condition|aircon|绌鸿皟|娲楄。|鐢靛櫒/.test(lower)) return 'appliances'
+      |                               ^
+  106 |    if (/column|pillar|鏌?.test(lower)) return 'columns'
+  107 |    if (/chair|table|sofa|bed|cabinet|desk|shelf|furniture|瀹跺叿|妞厊妗寍娌欏彂|搴妡鏌渱鍑爘鍑?.test(lower)) {
+  [39m
+      at failureErrorWithLog (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1752:15)
+      at C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1019:50
+      at responseCallbacks.<computed> (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:886:9)
+      at handleIncomingPacket (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:941:12)
+      at Socket.readFromStdout (C:\Users\81344\Documents\deepseek-harness\default-workspace\opencalque-src\opencalque-main\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+      at Socket.emit (node:events:514:28)
+      at addChunk (node:internal/streams/readable:568:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:519:3)
+      at Readable.push (node:internal/streams/readable:399:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)

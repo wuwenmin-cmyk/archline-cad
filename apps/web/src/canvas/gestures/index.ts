@@ -1,0 +1,104 @@
+import type { Tool } from '../../tools'
+import type { Gesture } from '../gesture'
+import type { Move, Press, Release } from '../runtime'
+import { arcMove, chainDown, chainMove, dimensionDown, drawDown, drawMove, drawUp, lineDown, offsetMove, polyMove, polyUp, textDown } from './drawTools'
+import { angleDown, angleMove, measureDown, measureMove } from './measure'
+import { offsetDown, parallelMove } from './offset'
+import { extendDown, filletDown, filletMove } from './fit'
+import { elevationDown, eyedropperDown, placeDown, sectionMove, splitDown, toolHover, trimDown } from './place'
+import { cornerMove, cropMove, dragUp, elevatedMove, gripMove, splitMove, endMove, faceMove, handleMove, hover, marqueeMove, marqueeUp, moveMove, pressMove, pressUp, resizeMove, rotateMove, scaleMove, selectDown } from './select'
+import { displaceMove, moveToolDown } from './move'
+import { connectDown, connectMove } from './connect'
+import { rotateDown, turnMove } from './turn'
+import { viewportMove, viewportUp } from './viewport'
+
+/*
+ * What the canvas does, by tool and by gesture: `CanvasView` only dispatches. A new tool adds its
+ * press here (the two-point drawing tools share `drawDown`), and a new kind of gesture its movement
+ * and, if it has one, its release.
+ */
+
+/** What a press of the main button does with each tool. */
+export const PRESSES: Partial<Record<Tool, Press>> = {
+  select: selectDown,
+  eyedropper: eyedropperDown,
+  text: textDown,
+  place: placeDown,
+  room: placeDown,
+  elevation: elevationDown,
+  connect: connectDown,
+  split: splitDown,
+  trim: trimDown,
+  extend: extendDown,
+  fillet: filletDown,
+  offset: offsetDown,
+  angle: angleDown,
+  rotate: rotateDown,
+  move: moveToolDown,
+  measure: measureDown,
+  dimension: dimensionDown,
+  chain: chainDown,
+  calibrate: measureDown,
+  line: lineDown,
+  polyline: lineDown,
+  curve: lineDown,
+}
+/** The tools that draw by two points (and a dimension's third), and any not listed above. */
+export const DRAW_PRESS: Press = drawDown
+
+/** What a movement of the pointer does during each gesture. With none, it shows what a press would do. */
+export const MOVES: { [K in Gesture['kind']]: Move<K> } = {
+  idle: (c, g, e, at, world, out) => {
+    hover(c, g, e, at, world, out)
+    toolHover(c, g, e, at, world, out)
+  },
+  press: pressMove,
+  elevated: elevatedMove,
+  grip: gripMove,
+  split: splitMove,
+  section: sectionMove,
+  connect: connectMove,
+  move: moveMove,
+  handle: handleMove,
+  corner: cornerMove,
+  crop: cropMove,
+  scale: scaleMove,
+  resize: resizeMove,
+  rotate: rotateMove,
+  marquee: marqueeMove,
+  draw: drawMove,
+  offset: offsetMove,
+  chain: chainMove,
+  arc: arcMove,
+  parallel: parallelMove,
+  fillet: filletMove,
+  measure: measureMove,
+  angle: angleMove,
+  poly: polyMove,
+  turn: turnMove,
+  displace: displaceMove,
+  face: faceMove,
+  end: endMove,
+  viewport: viewportMove,
+}
+
+/** What letting go of the button does during each gesture that cares. */
+export const RELEASES: { [K in Gesture['kind']]?: Release<K> } = {
+  press: pressUp,
+  elevated: dragUp,
+  grip: dragUp,
+  split: dragUp,
+  move: dragUp,
+  handle: dragUp,
+  corner: dragUp,
+  crop: dragUp,
+  scale: dragUp,
+  resize: dragUp,
+  rotate: dragUp,
+  face: dragUp,
+  end: dragUp,
+  marquee: marqueeUp,
+  poly: polyUp,
+  draw: drawUp,
+  viewport: viewportUp,
+}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchLine CAD · 门套微调</title>
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --panel: #fffefa;
+    --ink: #20211f;
+    --muted: #8d8e88;
+    --line: #e4e4df;
+    --field: #f7f7f5;
+    --blue: #2f63f4;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.5 "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  .app { display: flex; height: 100vh; overflow: hidden; }
+  .panel {
+    width: 330px;
+    flex: none;
+    overflow-y: auto;
+    padding: 18px;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  h1 { margin: 0 0 4px; font-size: 17px; }
+  .sub { margin: 0 0 16px; color: var(--muted); font-size: 11px; }
+  .group { margin: 0 0 16px; }
+  .group h2 {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 94px 1fr 54px;
+    gap: 8px;
+    align-items: center;
+    min-height: 30px;
+  }
+  .row label { color: #555650; font-size: 12px; }
+  .row output {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-size: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .check { display: flex; align-items: center; gap: 7px; color: #555650; font-size: 12px; }
+  .check input { accent-color: var(--blue); }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: auto;
+  }
+  .sheet {
+    width: min(760px, 100%);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgb(35 35 30 / 8%);
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .readout {
+    width: min(760px, 100%);
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: #555650;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  button {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button:hover { filter: brightness(.96); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <h1>门套微调</h1>
+    <p class="sub">拖动数值，右侧 SVG 实时更新。调好后把 readout 里的数字发回即可。</p>
+
+    <div class="group">
+      <h2>门套 Jamb</h2>
+      <div class="row"><label>宽 jw</label><input id="jw" type="range" min="20" max="160" step="1" value="75"><output id="jw-v"></output></div>
+      <div class="row"><label>深 jd</label><input id="jd" type="range" min="20" max="300" step="1" value="122"><output id="jd-v"></output></div>
+      <div class="row"><label>缺口深 nd</label><input id="nd" type="range" min="0" max="60" step="1" value="24"><output id="nd-v"></output></div>
+      <div class="row"><label>缺口高 nh</label><input id="nh" type="range" min="0" max="80" step="1" value="35"><output id="nh-v"></output></div>
+      <div class="row"><label>左偏移 jxL</label><input id="jxl" type="range" min="-120" max="120" step="1" value="-52"><output id="jxl-v"></output></div>
+      <div class="row"><label>右偏移 jxR</label><input id="jxr" type="range" min="-120" max="120" step="1" value="75"><output id="jxr-v"></output></div>
+      <div class="row"><label>前后 jy</label><input id="jy" type="range" min="-150" max="150" step="1" value="0"><output id="jy-v"></output></div>
+      <label class="check"><input id="side" type="checkbox"> 放到墙的另一面（side = -1）</label>
+    </div>
+
+    <div class="group">
+      <h2>门扇 Leaf</h2>
+      <div class="row"><label>厚度 t</label><input id="t" type="range" min="15" max="100" step="1" value="44"><output id="t-v"></output></div>
+      <div class="row"><label>把手内收 along</label><input id="along" type="range" min="-80" max="120" step="1" value="79"><output id="along-v"></output></div>
+      <div class="row"><label>把手间距 gap</label><input id="gap" type="range" min="0" max="100" step="1" value="27"><output id="gap-v"></output></div>
+      <div class="row"><label>把手半径 hr</label><input id="hr" type="range" min="8" max="60" step="1" value="25"><output id="hr-v"></output></div>
+    </div>
+
+    <div class="group">
+      <h2>门与墙</h2>
+      <div class="row"><label>门宽 w</label><input id="w" type="range" min="600" max="1200" step="10" value="900"><output id="w-v"></output></div>
+      <div class="row"><label>墙厚</label><input id="wall" type="range" min="80" max="400" step="10" value="80"><output id="wall-v"></output></div>
+      <div class="row"><label>开启角</label><input id="open" type="range" min="20" max="150" step="1" value="90"><output id="open-v"></output></div>
+      <div class="row">
+        <label>墙体关系</label>
+        <select id="wallMode" style="grid-column: span 2; height: 28px; border: 1px solid var(--line); border-radius: 5px; background: #fff; padding: 0 6px;">
+          <option value="outside">墙外（从墙面往外）</option>
+          <option value="inside">墙内（从墙面往墙里）</option>
+          <option value="through">贯穿墙厚</option>
+        </select>
+      </div>
+      <div class="two">
+        <label class="check"><input id="hinge" type="checkbox" checked> 右铰链</label>
+        <label class="check"><input id="showWall" type="checkbox" checked> 显示墙体</label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="copy">复制参数</button>
+      <button id="download">下载 JSON</button>
+      <button id="reset">复位</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="sheet"><svg id="plan" viewBox="0 0 760 700" role="img" aria-label="门套预览"></svg></div>
+    <div class="readout" id="readout"></div>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const inputs = ['jw','jd','nd','nh','jxl','jxr','jy','t','along','gap','hr','w','wall','open'];
+const defaults = { jw:75, jd:122, nd:24, nh:35, jxl:-52, jxr:75, jy:0, t:44, along:79, gap:27, hr:25, w:900, wall:80, open:90 };
+
+const S = 0.5, OX = 100, OY = 520;
+const X = (x) => OX + x * S;
+const Y = (y) => OY + y * S;
+const pt = (x, y) => [x, y];
+const path = (points, close = false) =>
+  points.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(2)},${Y(y).toFixed(2)}`).join(' ') + (close ? ' Z' : '');
+
+function values() {
+  const v = {};
+  for (const id of inputs) v[id] = Number($(id).value);
+  v.side = $('side').checked ? -1 : 1;
+  v.hingeRight = $('hinge').checked;
+  v.showWall = $('showWall').checked;
+  v.wallMode = $('wallMode').value;
+  return v;
+}
+
+// The app's door editor reads this, and writes a door's `symbol` back through it.
+const symbolOf = (v) => ({
+  jw: v.jw, jd: v.jd, nd: v.nd, nh: v.nh,
+  jxL: v.jxl, jxR: v.jxr, jy: v.jy,
+  side: v.side, wallMode: v.wallMode,
+  t: v.t, along: v.along, gap: v.gap, hr: v.hr,
+  hinge: v.hingeRight ? 'Right' : 'Left',
+});
+
+function setSymbol(s) {
+  if (!s || typeof s !== 'object') return;
+  const map = { jw:'jw', jd:'jd', nd:'nd', nh:'nh', jxL:'jxl', jxR:'jxr', jy:'jy', t:'t', along:'along', gap:'gap', hr:'hr' };
+  for (const [key, id] of Object.entries(map)) {
+    if (Number.isFinite(Number(s[key]))) $(id).value = Number(s[key]);
+  }
+  if (s.side === -1 || s.side === 1) $('side').checked = s.side === -1;
+  if (s.wallMode) $('wallMode').value = s.wallMode;
+  if (s.hinge) $('hinge').checked = s.hinge !== 'Left';
+  render();
+}
+
+window.getDoorSymbol = () => symbolOf(values());
+window.setDoorSymbol = setSymbol;
+
+{
+  const query = new URLSearchParams(location.search);
+  const raw = query.get('symbol');
+  if (raw) {
+    try { setSymbol(JSON.parse(raw)); } catch { /* the defaults stand */ }
+  }
+  const hinge = query.get('hinge');
+  if (hinge) $('hinge').checked = hinge !== 'Left';
+  render();
+}
+
+function render() {
+  const v = values();
+  const w = v.w, h = v.wall / 2;
+  const open = v.open * Math.PI / 180;
+  const hingeRight = v.hingeRight;
+  const hinge = hingeRight ? pt(w, h) : pt(0, h);
+  const theta = hingeRight ? Math.PI - open : open;
+  const tip = pt(hinge[0] + w * Math.cos(theta), hinge[1] - w * Math.sin(theta));
+  const dx = tip[0] - hinge[0], dy = tip[1] - hinge[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+
+  const jamb = (x, dir, jx) => {
+    const xo = x + jx, xi = xo + dir * v.jw, xn = xi - dir * v.nd;
+    const face = v.side * h;
+    const y0 = (v.wallMode === 'through' ? -h : face) + v.jy;
+    const dirY = v.wallMode === 'inside' ? -v.side : v.side;
+    const depth = v.wallMode === 'through' ? 2 * h : v.jd;
+    return path([
+      pt(xo, y0),
+      pt(xn, y0),
+      pt(xn, y0 + dirY * v.nh),
+      pt(xi, y0 + dirY * v.nh),
+      pt(xi, y0 + dirY * depth),
+      pt(xo, y0 + dirY * depth),
+    ], true);
+  };
+
+  const leaf = path([
+    pt(hinge[0] + nx * v.t / 2, hinge[1] + ny * v.t / 2),
+    pt(tip[0] + nx * v.t / 2, tip[1] + ny * v.t / 2),
+    pt(tip[0] - nx * v.t / 2, tip[1] - ny * v.t / 2),
+    pt(hinge[0] - nx * v.t / 2, hinge[1] - ny * v.t / 2),
+  ], true);
+
+  const closed = hingeRight ? pt(hinge[0] - w, hinge[1]) : pt(hinge[0] + w, hinge[1]);
+  const sweep = hingeRight ? 1 : 0;
+  const arc = `M${X(closed[0]).toFixed(2)},${Y(closed[1]).toFixed(2)} A${(w * S).toFixed(2)},${(w * S).toFixed(2)} 0 0 ${sweep} ${X(tip[0]).toFixed(2)},${Y(tip[1]).toFixed(2)}`;
+
+  const ux = dx / len, uy = dy / len;
+  const hx = tip[0] - ux * v.along;
+  const hy = tip[1] - uy * v.along;
+  const handles = [
+    [hx + nx * (v.t / 2 + v.gap), hy + ny * (v.t / 2 + v.gap)],
+    [hx - nx * (v.t / 2 + v.gap), hy - ny * (v.t / 2 + v.gap)],
+  ].map(([x, y]) => `<circle cx="${X(x).toFixed(2)}" cy="${Y(y).toFixed(2)}" r="${(v.hr * S).toFixed(2)}" fill="none" stroke="#1d1d1b" stroke-width="1.1"/>`).join('');
+
+  const wall = v.showWall ? `
+    <rect x="${X(-80)}" y="${Y(-h)}" width="${((w + 160) * S).toFixed(2)}" height="${(2 * h * S).toFixed(2)}" fill="#f0efe9"/>
+    <line x1="${X(-80)}" y1="${Y(-h)}" x2="${X(w + 80)}" y2="${Y(-h)}" stroke="#c9c8c1" stroke-width="1"/>
+    <line x1="${X(-80)}" y1="${Y(h)}" x2="${X(w + 80)}" y2="${Y(h)}" stroke="#c9c8c1" stroke-width="1"/>` : '';
+
+  $('plan').innerHTML = `
+    ${wall}
+    <path d="${jamb(0, 1, v.jxl)}" fill="none" stroke="#1d1d1b" stroke-width="1.3"/>
+    <path d="${jamb(w, -1, v.jxr)}" fill="none" stroke="#1d1d1b" stroke-width="1.3"/>
+    <path d="${leaf}" fill="none" stroke="#1d1d1b" stroke-width="1.3"/>
+    <path d="${arc}" fill="none" stroke="#1d1d1b" stroke-width="1.1" stroke-dasharray="10 8"/>
+    ${handles}
+  `;
+
+  $('readout').textContent = [
+    `jw=${v.jw}  jd=${v.jd}  nd=${v.nd}  nh=${v.nh}`,
+    `jxL=${v.jxl}  jxR=${v.jxr}  jy=${v.jy}  side=${v.side}  wallMode=${v.wallMode}`,
+    `t=${v.t}  along=${v.along}  gap=${v.gap}  hr=${v.hr}`,
+    `w=${v.w}  wall=${v.wall}  open=${v.open}  hinge=${v.hingeRight ? 'Right' : 'Left'}`,
+  ].join('\n');
+
+  for (const id of inputs) {
+    const out = $(id + '-v');
+    if (out) out.textContent = $(id).value;
+  }
+}
+
+for (const id of inputs) $(id).addEventListener('input', render);
+for (const id of ['side', 'hinge', 'showWall', 'wallMode']) $(id).addEventListener('change', render);
+
+$('reset').addEventListener('click', () => {
+  for (const id of inputs) $(id).value = defaults[id];
+  $('side').checked = false;
+  $('hinge').checked = true;
+  $('showWall').checked = true;
+  $('wallMode').value = 'outside';
+  render();
+});
+
+$('copy').addEventListener('click', async () => {
+  const v = values();
+  const text = `const jw = ${v.jw}, jd = ${v.jd}, nd = ${v.nd}, nh = ${v.nh}\nconst jxL = ${v.jxl}, jxR = ${v.jxr}, jy = ${v.jy}, side = ${v.side}, wallMode = '${v.wallMode}'\nconst t = ${v.t}, along = ${v.along}, gap = ${v.gap}, hr = ${v.hr}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copy').textContent = '已复制';
+    setTimeout(() => $('copy').textContent = '复制参数', 1200);
+  } catch {
+    $('readout').textContent = text;
+  }
+});
+
+$('download').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(window.getDoorSymbol(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `door-symbol-${Date.now()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+render();
+</script>
+</body>
+</html>

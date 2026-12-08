@@ -1,0 +1,18 @@
+node_modules
+out
+dist
+.wrangler
+*.log
+.DS_Store
+test-results
+playwright-report
+.claude/
+packages/cli/npm
+packages/evals/results
+
+# Local secrets and generated build helpers
+.env
+.env.local
+.env.*.local
+.edge-profile
+ebi

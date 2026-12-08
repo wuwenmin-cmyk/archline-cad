@@ -1,0 +1,11 @@
+﻿{
+  "id": "wood-coffee-oak",
+  "name": "咖棕原木 / 常规木地板",
+  "file": "wood-coffee-oak.jpg",
+  "type": "wood",
+  "surface": ["floor", "wall"],
+  "pixels": [1722, 2435],
+  "orientation": "portrait",
+  "realSizeMm": null,
+  "note": "Planks run along the image's height; the fill may be rotated 90 degrees."
+}

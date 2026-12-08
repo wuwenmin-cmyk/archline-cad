@@ -1,0 +1,414 @@
+import { arcMiddleOfRadius, dist, len, newId, nextGridLabel, norm, paperSize, perp, sub, type NodeInput, type Vec2 } from '@opencalque/core'
+import { t } from '../../i18n'
+import { apply, cancel, commit, layerHere, preview, select, setTool, useStore } from '../../store'
+import { showPanel } from '../../dock'
+import { usePrefs } from '../../prefs'
+import { formatLength, formatNumber } from '../../units'
+import { gridStep } from '../../view'
+import { lineEnd, snap, type Target } from '../aim'
+import { BOXES, CHAINED, DRAG_DISTANCE, DRAG_TIME, SAME_POINT, type GestureOf, type Keys } from '../gesture'
+import { get, reset, syncStep, type Canvas, type Move, type Press, type Release } from '../runtime'
+import { newFrame } from '../../perspective/seen'
+import { arcNode, axisOf, constrain, currentStyle, paperFormats, polyline, shape, sizes, wallOps } from '../shapes'
+
+/*
+ * The tools that add to the drawing point by point: the line and curve tools, whose points make a
+ * line, a polyline or a polygon, straight or flowing through them (`poly`); the two-point shapes,
+ * walls and dividers chaining one after the other (`draw`), a dimension then taking a third point
+ * for its line (`offset`) and an arc one that it goes through (`arc`); and text.
+ */
+
+/** Where the second point of the two-point shape being drawn goes, for the pointer where it is. */
+export function aim(c: Canvas, g: GestureOf<'draw'>, world: Vec2, e: Keys): Target {
+  const { tool } = get()
+  if (CHAINED.includes(tool)) return lineEnd(c, world, e, [g.id], g.start)
+  // From a circle's centre, the foot of a perpendicular onto a line is where a circle touching it goes through.
+  const target = snap(c, world, e, [g.id], tool === 'dimension' || tool === 'gridline' || tool === 'arc' || tool === 'circle' ? g.start : undefined)
+  // A dimension's second point is worth reaching a little further for: the first point is usually on
+  // a corner, and the second is often just outside the usual aperture of the wall it measures to.
+  if (tool === 'dimension' && !target.marker) {
+    const wider = snap(c, world, e, [g.id], g.start, [], 2)
+    if (wider.marker) return wider
+  }
+  return target
+}
+
+/**
+ * The point the arc being drawn goes through, for the pointer where it is: on a radius typed in
+ * the quick bar, which wins; on the top of a half circle with Shift; else snapped.
+ */
+function arcAim(c: Canvas, g: GestureOf<'arc'>, world: Vec2, e: Keys): Target {
+  const { a: radius } = get().drawLocks
+  if (radius !== undefined) return { p: arcMiddleOfRadius(g.a, g.b, radius, world), marker: null }
+  if (e.shiftKey) return { p: arcMiddleOfRadius(g.a, g.b, 0, world), marker: null }
+  return snap(c, world, e, [g.id])
+}
+
+/** Keeps the arc being drawn, through the point the pointer gives. */
+export function finishArc(c: Canvas, g: GestureOf<'arc'>, world: Vec2, e: Keys): void {
+  if (preview([{ op: 'add_node', node: arcNode(g.id, g.a, g.b, arcAim(c, g, world, e).p) }])) commit()
+  else cancel()
+  useStore.setState({ drawLocks: {}, drawLive: null })
+  c.gesture = { kind: 'idle' }
+  c.setOverlay({})
+}
+
+/** Completes the shape being drawn at `p`. Chained tools then start the next one from there. */
+export function finishShape(c: Canvas, g: GestureOf<'draw'>, end: Vec2, chain: boolean, snapped = false): void {
+  let p = end
+  const { tool } = get()
+  if (dist(g.start, p) < 1e-6) {
+    // Clicking the last corner again ends the run. As a double-click on a run of walls, it also
+    // closes the run back to where it started.
+    const closable = tool === 'wall' && g.segments >= 2 && dist(g.start, g.origin) > 1e-6
+    const closes = closable && performance.now() - g.since < 500
+    reset(c)
+    if (closes) apply(wallOps(newId(), g.start, g.origin))
+    // A slower double-click is still one when the system says so (its own timing, set by the user): see onDoubleClick.
+    c.ended = closable && !closes ? { start: g.start, origin: g.origin, time: performance.now() } : null
+    return
+  }
+  p = constrain(tool, g.start, p, c.lastWorld.altKey, snapped)
+  useStore.setState({ drawLocks: {}, axisLock: null, drawLive: null })
+  if (tool === 'dimension') {
+    // Not done yet: the next click places the dimension line.
+    preview([{ op: 'add_node', node: shape(tool, g.id, g.start, p) }])
+    c.gesture = { kind: 'offset', id: g.id, a: g.start, b: p }
+    return
+  }
+  if (tool === 'arc') {
+    // Not done yet: the next click says what it goes through. Until then it is its straight line.
+    preview([{ op: 'add_node', node: shape(tool, g.id, g.start, p) }])
+    c.gesture = { kind: 'arc', id: g.id, a: g.start, b: p }
+    return
+  }
+  if (tool === 'annotation') {
+    // Not added yet: it stays a preview while its note is typed in place, then both are kept together.
+    const create = shape(tool, g.id, g.start, p) as NodeInput & { id: string }
+    if (preview([{ op: 'add_node', node: create }])) useStore.setState({ editingText: { id: g.id, create } })
+    else cancel()
+    c.gesture = { kind: 'idle' }
+    c.setOverlay({})
+    return
+  }
+  // A viewpoint puts its view in the upper right of what is on screen, in sight at once.
+  const node = tool === 'camera' ? { ...shape(tool, g.id, g.start, p), frame: newFrame(useStore.getState().view, useStore.getState().viewport) } : shape(tool, g.id, g.start, p)
+  if (preview(tool === 'wall' ? wallOps(g.id, g.start, p) : [{ op: 'add_node', node }])) {
+    commit()
+    // The view stays where it was framed, selected, to be adjusted or sent to a layout.
+    if (tool === 'view') {
+      setTool('select')
+      select([g.id])
+      showPanel('properties')
+      c.gesture = { kind: 'idle' }
+      c.setOverlay({})
+      return
+    }
+    // A viewpoint is drawn to be looked through: it is drawn once and selected, to be dragged
+    // about with its view in sight, as an elevation is put down once.
+    if (tool === 'camera') {
+      setTool('select')
+      select([g.id])
+      showPanel('properties')
+      c.gesture = { kind: 'idle' }
+      return
+    }
+    // The grid line drawn next is labelled after this one: B after A, 2 after 1.
+    if (tool === 'gridline') useStore.setState((s) => ({ gridlineTemplate: { ...s.gridlineTemplate, label: nextGridLabel(String(s.gridlineTemplate.label ?? '')) } }))
+  } else cancel()
+  // A run that arrives back at its first point is complete.
+  const continues = chain && CHAINED.includes(tool) && !(g.segments >= 1 && dist(p, g.origin) < 1e-6)
+  c.gesture = continues ? { kind: 'draw', id: newId(), start: p, press: null, origin: g.origin, segments: g.segments + 1, since: performance.now() } : { kind: 'idle' }
+}
+
+/** Where the next point of a polyline goes: on its own first point when the pointer is near it (to close), else snapped and constrained. */
+export function polyPoint(c: Canvas, g: GestureOf<'poly'>, world: Vec2, e: Keys): Vec2 {
+  const last = g.points[g.points.length - 1]
+  if (g.points.length >= 3 && dist(world, g.points[0]) * get().view.zoom < 10) return g.points[0]
+  const target = lineEnd(c, world, e, [g.id], last)
+  return constrain('line', last, target.p, false, !!target.marker)
+}
+
+/**
+ * Ends the line being drawn, keeping it when it has at least one segment: one segment is a line,
+ * several a polyline, and closed it is a polygon, which can be filled.
+ */
+export function finishPoly(c: Canvas, g: GestureOf<'poly'>, closed: boolean): void {
+  const node = g.points.length === 2 && !closed ? shape('line', g.id, g.points[0], g.points[1]) : polyline(g.id, g.points, closed && g.points.length >= 3)
+  if (g.points.length >= 2 && preview([{ op: 'add_node', node }])) commit()
+  else cancel()
+  c.gesture = { kind: 'idle' }
+  c.setOverlay({})
+  useStore.setState({ drawLocks: {}, axisLock: null, drawLive: null })
+  syncStep(c)
+}
+
+/** The text starts empty and is typed in place; see TextEditor. */
+export const textDown: Press = (c, e, _at, world) => {
+  const s = get()
+  const textStyle = usePrefs.getState().textStyle
+  const { p } = snap(c, world, e, [])
+  const base = currentStyle()
+  const style = { ...base.style, ...(textStyle.color ? { stroke: textStyle.color } : {}) }
+  const create: NodeInput & { id: string } = {
+    id: newId(),
+    type: 'text',
+    parent: s.scope,
+    ...layerHere(s),
+    x: p.x,
+    y: p.y,
+    text: '',
+    size: textStyle.size,
+    ...(textStyle.font ? { font: textStyle.font } : {}),
+    ...(textStyle.bold ? { bold: true } : {}),
+    ...(textStyle.align !== 'left' ? { align: textStyle.align } : {}),
+    ...(Object.keys(style).length > 0 ? { style } : {}),
+  }
+  if (preview([{ op: 'add_node', node: create }])) useStore.setState({ editingText: { id: create.id, create } })
+}
+
+export const lineDown: Press = (c, e, at, world) => {
+  const s = get()
+  const g = c.gesture
+  if (g.kind !== 'poly') {
+    c.endedLine = null
+    c.lastClick = at
+    c.gesture = { kind: 'poly', id: newId(), points: [snap(c, world, e, []).p], since: performance.now(), press: { ...at, time: performance.now() } }
+    return
+  }
+  const p = polyPoint(c, g, world, e)
+  const last = g.points[g.points.length - 1]
+  // Clicking the last point again, give or take the wobble of a double-click, ends the line; as a
+  // double-click it closes the shape, when it has two segments to close. Coming back to the first point closes it too.
+  const typed = s.drawLocks.a !== undefined || s.drawLocks.b !== undefined
+  const near = !typed && (dist(world, last) * s.view.zoom < SAME_POINT || (c.lastClick !== null && dist(at, c.lastClick) < SAME_POINT))
+  c.lastClick = at
+  if (near || dist(p, last) < 1e-6) {
+    const closable = g.points.length >= 3
+    const closes = closable && performance.now() - g.since < 500
+    finishPoly(c, g, closes)
+    c.endedLine = closable && !closes ? { id: g.id, time: performance.now() } : null
+    return
+  }
+  if (g.points.length >= 3 && p === g.points[0]) return finishPoly(c, g, true)
+  g.points.push(p)
+  // L is one segment, from its start to its end; PL carries on from point to point.
+  if (s.tool === 'line') {
+    finishPoly(c, g, false)
+    return
+  }
+  g.since = performance.now()
+  useStore.setState({ drawLocks: {}, axisLock: null })
+}
+
+/** The two-point tools: the first click starts a shape, the next finishes it (and, for a dimension, a third places its line). */
+export const drawDown: Press = (c, e, at, world) => {
+  const s = get()
+  const g = c.gesture
+  if (g.kind === 'offset') {
+    commit()
+    c.gesture = { kind: 'idle' }
+  } else if (g.kind === 'arc') {
+    finishArc(c, g, world, e)
+  } else if (g.kind === 'draw') {
+    // A click back on the point just placed, give or take the wobble of a double-click, is that
+    // point: it ends the run (and, as a double-click, closes it) rather than drawing a tiny wall
+    // to wherever snapping took the pointer. A length typed in the quick bar still goes from there.
+    const typed = s.drawLocks.a !== undefined || s.drawLocks.b !== undefined
+    const near = dist(world, g.start) * s.view.zoom < SAME_POINT || (c.lastClick !== null && dist(at, c.lastClick) < SAME_POINT)
+    const back = CHAINED.includes(s.tool) && !typed && near
+    c.lastClick = at
+    const target = back ? null : aim(c, g, world, e)
+    finishShape(c, g, back ? g.start : target!.p, true, !!target?.marker)
+  } else {
+    c.ended = null
+    c.lastClick = at
+    const start = snap(c, world, e, []).p
+    if (s.tool === 'paper') {
+      // Sheets are large next to what is usually on screen. Step back, keeping the clicked corner
+      // where it is, until an A3 fits in half the width, so the formats on offer can be seen.
+      const fits = (0.5 * s.viewport.width) / paperSize('A3', true, s.paperScale)!.width
+      if (s.view.zoom > fits) useStore.setState({ view: { zoom: fits, x: at.x - start.x * fits, y: at.y - start.y * fits } })
+    }
+    const drawn: GestureOf<'draw'> = { kind: 'draw', id: newId(), start, press: { ...at, time: performance.now() }, origin: start, segments: 0, since: 0 }
+    c.gesture = drawn
+    // A box whose width and height were both typed needs no second point: one click places it; so
+    // does a circle whose radius was typed, by its centre.
+    const { a, b } = s.drawLocks
+    if ((BOXES.includes(s.tool) && a !== undefined && b !== undefined) || (s.tool === 'circle' && a !== undefined)) finishShape(c, drawn, { x: start.x + 1, y: start.y + 1 }, false)
+  }
+}
+
+export const drawMove: Move<'draw'> = (c, g, e, _at, world, out) => {
+  const s = get()
+  const constrained = CHAINED.includes(s.tool) || s.tool === 'dimension' || s.tool === 'gridline' || s.tool === 'arc'
+  const target = aim(c, g, world, e)
+  out.marker = target.marker
+  out.link = target.link
+  // The line it is held to is shown across the view, as when Shift holds a wall end on its line.
+  if (s.axisLock && CHAINED.includes(s.tool)) out.guide = { at: g.start, angle: s.axisLock === 'x' ? 0 : Math.PI / 2 }
+  const end = constrain(s.tool, g.start, target.p, e.altKey, !!target.marker)
+  // The formats on offer follow the pointer itself, so one stays lit while the paper is held on it.
+  if (s.tool === 'paper' && s.drawLocks.a === undefined && s.drawLocks.b === undefined && !e.altKey) out.ghosts = paperFormats(g.start, target.p)
+  out.previewed = preview(s.tool === 'wall' ? wallOps(g.id, g.start, end) : [{ op: 'add_node', node: shape(s.tool, g.id, g.start, end) }])
+  const d = sub(end, g.start)
+  if (constrained) out.axis = axisOf(g.start, end)
+  out.status = s.tool === 'circle' ? t('Radius {value}', { value: formatLength(len(d)) }) : constrained ? t('Length {value}', { value: formatLength(len(d)) }) : `${formatNumber(Math.abs(d.x))} × ${formatLength(Math.abs(d.y))}`
+  if (s.tool !== 'dimension' && s.tool !== 'annotation') Object.assign(out, sizes(s.tool, g.start, end))
+}
+
+export const polyMove: Move<'poly'> = (c, g, e, _at, world, out) => {
+  const s = get()
+  const last = g.points[g.points.length - 1]
+  const end = polyPoint(c, g, world, e)
+  if (s.axisLock) {
+    const target = lineEnd(c, world, e, [g.id], last)
+    out.marker = target.marker
+    out.link = target.link
+    out.guide = { at: last, angle: s.axisLock === 'x' ? 0 : Math.PI / 2 }
+  }
+  out.previewed = preview([{ op: 'add_node', node: polyline(g.id, [...g.points, end], false) }])
+  out.status = t('Length {value}', { value: formatLength(dist(last, end)) })
+  out.axis = axisOf(last, end)
+  Object.assign(out, sizes(s.tool, last, end))
+}
+
+export const offsetMove: Move<'offset'> = (_c, g, e, _at, world, out) => {
+  const s = get()
+  const axis = s.dimensionTemplate.axis
+  const n = axis === 'horizontal' ? { x: 0, y: 1 } : axis === 'vertical' ? { x: 1, y: 0 } : perp(norm(sub(g.b, g.a)))
+  const step = e.altKey ? 1 : gridStep(s.view.zoom)
+  const offset = Math.round(((world.x - g.a.x) * n.x + (world.y - g.a.y) * n.y) / step) * step
+  out.previewed = preview([{ op: 'add_node', node: shape('dimension', g.id, g.a, g.b, offset) }])
+  out.status = t('Offset {value}', { value: formatLength(Math.abs(offset)) })
+}
+
+/** How far from the line through `a` and `b` the dimension line goes, for the pointer at `p`. */
+function chainOffset(a: Vec2, b: Vec2, p: Vec2, axis: string | undefined, zoom: number, alt: boolean): number {
+  const n = axis === 'horizontal' ? { x: 0, y: 1 } : axis === 'vertical' ? { x: 1, y: 0 } : perp(norm(sub(b, a)))
+  const step = alt ? 1 : gridStep(zoom)
+  return Math.round(((p.x - a.x) * n.x + (p.y - a.y) * n.y) / step) * step
+}
+
+/**
+ * One dimension of a run, between two points, on the run's one line. A level or upright run puts
+ * every dimension on the same y or x, whatever slope the measured points have; an aligned run
+ * keeps one offset from them all.
+ */
+function chainNode(id: string, a: Vec2, b: Vec2, offset: number, axis?: 'horizontal' | 'vertical' | 'aligned', line?: number): NodeInput {
+  const node = shape('dimension', id, a, b, offset) as NodeInput & { axis?: string; offset?: number }
+  if (!axis) return node
+  const placed = axis === 'horizontal' ? (line ?? a.y) - a.y : axis === 'vertical' ? (line ?? a.x) - a.x : offset
+  return { ...node, axis, offset: placed } as unknown as NodeInput
+}
+
+/**
+ * A run of dimensions: click the points in turn, then click once for the line they all stand off,
+ * then go on clicking points; each click adds the next dimension at the same offset.
+ */
+export const chainDown: Press = (c, e, _at, world) => {
+  const s = get()
+  const g = c.gesture
+  const exclude = g.kind === 'chain' ? [g.id] : []
+  const previous = g.kind === 'chain' && g.points.length > 0 ? g.points[g.points.length - 1] : undefined
+  const target = snap(c, world, e, exclude, previous)
+  let p = target.p
+  // The points after the first are measured to, so they reach as far as a dimension's second,
+  // and an edge merely under the pointer gives way to a corner, a middle or a crossing near it.
+  const pointSnap = target.marker?.kind === 'point' || target.marker?.kind === 'centre' || target.marker?.kind === 'middle' || target.marker?.kind === 'crossing' || target.marker?.kind === 'perpendicular'
+  if (g.kind === 'chain' && g.stage !== 'offset' && !pointSnap) {
+    const wider = snap(c, world, e, exclude, previous, [], 2)
+    if (wider.marker) p = wider.p
+  }
+  if (g.kind !== 'chain') {
+    c.gesture = { kind: 'chain', id: newId(), points: [p], stage: 'points' }
+    return
+  }
+  if (g.stage === 'points') {
+    if (g.points.length === 0 || dist(g.points[g.points.length - 1], p) < SAME_POINT) return
+    g.points.push(p)
+    g.stage = 'offset'
+    return
+  }
+  if (g.stage === 'offset') {
+    const a = g.points[0]
+    const b = g.points[1]
+    const wanted = typeof s.dimensionTemplate.axis === 'string' ? s.dimensionTemplate.axis : undefined
+    const axis: 'horizontal' | 'vertical' | 'aligned' = wanted === 'aligned' ? 'aligned' : wanted === 'horizontal' || wanted === 'vertical' ? wanted : Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? 'horizontal' : 'vertical'
+    const line = axis === 'horizontal' ? p.y : axis === 'vertical' ? p.x : undefined
+    const offset = chainOffset(a, b, p, axis, s.view.zoom, false)
+    apply([{ op: 'add_node', node: chainNode(newId(), a, b, offset, axis, line) }])
+    g.offset = offset
+    g.axis = axis
+    g.line = line
+    g.stage = 'run'
+    return
+  }
+  const last = g.points[g.points.length - 1]
+  if (dist(last, p) < SAME_POINT) return
+  apply([{ op: 'add_node', node: chainNode(newId(), last, p, g.offset ?? 0, g.axis, g.line) }])
+  g.points.push(p)
+}
+
+/** The dimension tool draws one dimension, or a chain of them when its mode says so. */
+export const dimensionDown: Press = (c, e, at, world) => {
+  if (get().dimensionTemplate.chain === true) chainDown(c, e, at, world)
+  else drawDown(c, e, at, world)
+}
+
+export const chainMove: Move<'chain'> = (c, g, e, _at, world, out) => {
+  const s = get()
+  if (g.stage !== 'offset') {
+    const before = g.points[g.points.length - 1]
+    const target = snap(c, world, e, [g.id], before)
+    out.marker = target.marker
+  }
+  if (g.stage === 'points' && g.points.length === 1) {
+    const d = sub(world, g.points[0])
+    out.previewed = preview([{ op: 'add_node', node: chainNode(g.id, g.points[0], world, 0) }])
+    out.status = t('Length {value}', { value: formatLength(len(d)) })
+    return
+  }
+  if (g.stage === 'offset' && g.points.length >= 2) {
+    const a = g.points[0]
+    const b = g.points[1]
+    const wanted = typeof s.dimensionTemplate.axis === 'string' ? s.dimensionTemplate.axis : undefined
+    const axis: 'horizontal' | 'vertical' | 'aligned' = wanted === 'aligned' ? 'aligned' : wanted === 'horizontal' || wanted === 'vertical' ? wanted : Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? 'horizontal' : 'vertical'
+    const line = axis === 'horizontal' ? world.y : axis === 'vertical' ? world.x : undefined
+    const offset = chainOffset(a, b, world, axis, s.view.zoom, e.altKey)
+    out.previewed = preview([{ op: 'add_node', node: chainNode(g.id, a, b, offset, axis, line) }])
+    out.status = t('Offset {value}', { value: formatLength(Math.abs(offset)) })
+    return
+  }
+  if (g.stage === 'run' && g.points.length >= 2) {
+    const last = g.points[g.points.length - 1]
+    out.previewed = preview([{ op: 'add_node', node: chainNode(g.id, last, world, g.offset ?? 0, g.axis, g.line) }])
+    out.status = t('Length {value}', { value: formatLength(dist(last, world)) })
+  }
+}
+
+export const arcMove: Move<'arc'> = (c, g, e, _at, world, out) => {
+  const target = arcAim(c, g, world, e)
+  out.marker = target.marker
+  const node = arcNode(g.id, g.a, g.b, target.p)
+  out.previewed = preview([{ op: 'add_node', node }])
+  const radius = node.type === 'ellipse' ? (node.rx as number) : 0
+  out.live = { a: radius, b: 0 }
+  if (radius > 0) out.status = t('Radius {value}', { value: formatLength(radius) })
+}
+
+/** A line can be drawn by dragging from its first point to its second, and is then done. */
+export const polyUp: Release<'poly'> = (c, g, e, at, world) => {
+  if (g.points.length === 1 && g.press && dist(at, g.press) > DRAG_DISTANCE && performance.now() - g.press.time > DRAG_TIME) {
+    g.points.push(polyPoint(c, g, world, e))
+    finishPoly(c, g, false)
+  } else g.press = undefined
+}
+
+/** Dragging from the first point to the second sets both at once; a plain click waits for the next click. */
+export const drawUp: Release<'draw'> = (c, g, e, at, world) => {
+  if (g.press && dist(at, g.press) > DRAG_DISTANCE && performance.now() - g.press.time > DRAG_TIME) {
+    const target = aim(c, g, world, e)
+    finishShape(c, g, target.p, true, !!target.marker)
+  } else g.press = null
+}

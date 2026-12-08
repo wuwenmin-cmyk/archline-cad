@@ -1,0 +1,55 @@
+{
+  "format": "opencalque",
+  "version": 2,
+  "id": "warehouse.furniture",
+  "name": "Furniture",
+  "unit": "mm",
+  "layers": {
+    "layer_1": {
+      "id": "layer_1",
+      "name": "Layer 1",
+      "order": "a0"
+    }
+  },
+  "nodes": {
+    "page_1": {
+      "id": "page_1",
+      "type": "page",
+      "name": "Page 1",
+      "parent": null,
+      "order": "a0"
+    },
+    "furniture_9": {
+      "id": "furniture_9",
+      "name": "Coffee table, round",
+      "parent": null,
+      "order": "a1",
+      "type": "component",
+      "description": "Ø 900",
+      "height": 400
+    },
+    "furniture_9_1": {
+      "id": "furniture_9_1",
+      "parent": "furniture_9",
+      "order": "a0",
+      "type": "ellipse",
+      "cx": 450,
+      "cy": 450,
+      "rx": 450,
+      "ry": 450
+    },
+    "furniture_9_2": {
+      "id": "furniture_9_2",
+      "parent": "furniture_9",
+      "order": "a1",
+      "style": {
+        "strokeWidth": 0.5
+      },
+      "type": "ellipse",
+      "cx": 450,
+      "cy": 450,
+      "rx": 410,
+      "ry": 410
+    }
+  }
+}

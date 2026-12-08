@@ -1,0 +1,10 @@
+﻿{
+  "id": "wood-french-oak",
+  "name": "法式原木 / 胡桃",
+  "file": "wood-french-oak.jpg",
+  "type": "wood",
+  "surface": ["floor", "wall"],
+  "pixels": [2439, 1719],
+  "realSizeMm": null,
+  "note": "Needs the real-world coverage in mm, or plank width and length."
+}

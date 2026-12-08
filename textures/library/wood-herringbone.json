@@ -1,0 +1,10 @@
+﻿{
+  "id": "wood-herringbone",
+  "name": "中古柚木 / 鱼骨拼",
+  "file": "wood-herringbone.jpg",
+  "type": "wood",
+  "surface": ["floor", "wall"],
+  "pixels": [2194, 1910],
+  "realSizeMm": null,
+  "note": "Needs the real-world coverage in mm, or plank width and length."
+}

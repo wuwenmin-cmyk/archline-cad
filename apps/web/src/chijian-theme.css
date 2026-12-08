@@ -1,0 +1,2470 @@
+﻿/* Bundled to look the same on Windows as on a Mac: Inter for Latin, Noto Sans SC for Chinese. */
+@font-face {
+  font-family: 'Inter';
+  src: url('./assets/fonts/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./assets/fonts/Inter-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./assets/fonts/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./assets/fonts/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('./assets/fonts/NotoSansSC-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 灏洪棿 路 OpenCalque 澶栬灞傦紙Phase 1a锛?
+   鍙鐩栭鑹层€佸瓧浣撱€佸渾瑙掑拰闃村奖锛涗笉鏀?OpenCalque 鐨勫竷灞€鍜屼氦浜掋€?
+   鍚庣画 Phase 1b 鍐嶆妸椤舵爮 / 宸︽爮 / 灞炴€ч潰鏉?/ 搴曢儴宸ュ叿鏍忔崲鎴愬昂闂寸殑 CAD 澹炽€?
+*/
+:root {
+  /* Figma's light UI: one white surface, a pale grey canvas, one blue accent. */
+  --bg: #f5f5f5;
+  --panel: #ffffff;
+  --field: #ffffff;
+  --border: #e6e6e6;
+  --text: #1e1e1e;
+  --muted: #757575;
+  --faint: #b3b3b3;
+  --hover: #f0f0f0;
+  --pressed: #e6e6e6;
+  --accent: #0d99ff;
+  --accent-soft: #e5f4ff;
+  --on-accent: #ffffff;
+  --tab-front: #f0f0f0;
+  --tab-hover: #f5f5f5;
+  --strip-hover: #f0f0f0;
+  --special: #7b61ff;
+  --danger: #f24822;
+  --danger-text: #d93b1f;
+  --note: #1e1e1e;
+  --swatch-edge: rgb(0 0 0 / 18%);
+  --veil: rgb(0 0 0 / 18%);
+  --ring: rgb(0 0 0 / 8%);
+  --topbar: #ffffff;
+  --glass: #ffffff;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --speed: 160ms;
+  --font-sans: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", "鎬濇簮榛戜綋", "鎬濇簮榛戜綋 CN", "Source Han Sans",
+    "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  font: 13px/18px var(--font-sans);
+}
+
+:root[data-theme='dark'] {
+  /* Figma's dark UI: panels and bars share one grey, the canvas is darker. */
+  --bg: #1e1e1e;
+  --panel: #2c2c2c;
+  --field: #383838;
+  --border: #444444;
+  --text: #ffffff;
+  --muted: #b3b3b3;
+  --faint: #8c8c8c;
+  --hover: #383838;
+  --pressed: #444444;
+  --accent: #0d99ff;
+  --accent-soft: #0a3a5c;
+  --tab-front: #383838;
+  --tab-hover: #3a3a3a;
+  --strip-hover: #383838;
+  --special: #bf9aff;
+  --danger: #ff453a;
+  --danger-text: #ff6961;
+  --note: #383838;
+  --swatch-edge: rgb(255 255 255 / 24%);
+  --veil: rgb(0 0 0 / 62%);
+  --ring: rgb(255 255 255 / 15%);
+  --topbar: #2c2c2c;
+  --glass: #2c2c2c;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Headings are the structure of the interface: they carry the weight of Source Han Sans Bold. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.section > h3,
+.window > h2,
+.pattern-dialog-head h2 {
+  font-weight: 700;
+}
+
+.select,
+button,
+input,
+textarea,
+select {
+  border-radius: 5px;
+  font-family: inherit;
+}
+
+.select-list,
+.menu,
+.window,
+.popover {
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgb(35 35 30 / 14%), 0 3px 8px rgb(35 35 30 / 6%);
+}
+
+/* ---------- 灏洪棿 topbar锛圥hase 1b锛?---------- */
+.chijian-topbar {
+  position: relative;
+  z-index: 70;
+  display: flex;
+  flex: none;
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--topbar);
+  color: var(--text);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-app-region: drag;
+}
+
+/* The pages of the drawing, in the middle of the top bar as tabs. */
+.chijian-doc-tabs {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: min(42vw, 560px);
+  padding: 2px;
+  overflow-x: auto;
+  border-radius: 7px;
+  background: var(--hover);
+  transform: translateX(-50%);
+  scrollbar-width: none;
+}
+
+.chijian-doc-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.chijian-doc-tabs button {
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  transition: background var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.chijian-doc-tabs button:hover {
+  color: var(--text);
+}
+
+.chijian-doc-tabs button.current {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.chijian-topbar button,
+.chijian-topbar .editable {
+  -webkit-app-region: no-drag;
+}
+
+.chijian-top-left,
+.chijian-top-right {
+  display: flex;
+  align-items: center;
+}
+
+.chijian-top-left {
+  gap: 9px;
+  min-width: 0;
+}
+
+.chijian-top-right {
+  gap: 3px;
+}
+
+.chijian-menu-btn,
+.chijian-icon,
+.chijian-theme-toggle {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+}
+
+.chijian-menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+.chijian-menu-btn:hover,
+.chijian-icon:hover,
+.chijian-theme-toggle:hover {
+  background: var(--hover);
+}
+
+.chijian-project {
+  display: inline-flex;
+  height: 32px;
+  max-width: 320px;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chijian-project:hover {
+  background: var(--hover);
+}
+
+.chijian-project span,
+.chijian-project .editable {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chijian-project svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.chijian-save {
+  position: absolute;
+  left: 66px;
+  top: 46px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.chijian-save.is-saving {
+  color: var(--accent);
+}
+
+.chijian-icon {
+  width: 32px;
+  color: var(--muted);
+}
+
+.chijian-theme-toggle {
+  gap: 5px;
+  padding: 0 7px;
+  color: var(--muted);
+}
+
+.chijian-theme-track {
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--pressed);
+}
+
+.chijian-theme-track i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform 0.16s ease;
+}
+
+.chijian-theme-track i.is-dark {
+  transform: translateX(12px);
+}
+
+.chijian-me {
+  display: inline-flex;
+  width: 29px;
+  height: 29px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.chijian-menu-pop {
+  position: absolute;
+  top: 50px;
+  left: 14px;
+  z-index: 90;
+  width: 228px;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 18px 44px rgb(35 35 30 / 14%), 0 3px 8px rgb(35 35 30 / 6%);
+}
+
+.chijian-menu-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 8px 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chijian-menu-head strong {
+  font-size: 13px;
+}
+
+.chijian-menu-head span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.chijian-menu-group {
+  padding: 6px 0 3px;
+}
+
+.chijian-menu-title {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chijian-menu-item {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.chijian-menu-item:hover {
+  background: var(--hover);
+}
+
+.chijian-menu-item svg {
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .chijian-save {
+    display: none;
+  }
+}
+
+/* ---------- 闂ㄧ鍙风紪杈戝櫒 ---------- */
+.dialog.door-editor {
+  display: flex;
+  width: min(1040px, calc(100vw - 36px));
+  height: min(780px, calc(100vh - 36px));
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.dialog.door-editor header {
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog.door-editor header h2 {
+  font-size: 14px;
+}
+
+.door-editor-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #f4f3ef;
+}
+
+.door-editor-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.door-editor-spacer {
+  flex: 1;
+}
+
+.door-editor-actions .text-button {
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 5px;
+}
+
+.door-editor-actions .text-button:hover {
+  background: var(--hover);
+}
+
+.door-editor-actions .primary-button {
+  margin: 0;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.door-editor-actions .primary-button:hover {
+  filter: brightness(0.94);
+}
+
+/* ---------- 闂ㄧ被鍨嬬缉鐣ュ浘 ---------- */
+.door-type-choice {
+  display: block;
+  width: 100%;
+}
+
+.door-type-now {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--hover);
+  color: var(--text);
+  text-align: left;
+}
+
+.door-type-now:hover {
+  border-color: var(--muted);
+}
+
+.door-type-now img,
+.door-type-now .door-type-none,
+.door-type-option img,
+.door-type-option .door-type-none {
+  display: block;
+  width: 42px;
+  height: 38px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.door-type-now > span,
+.door-type-option > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.door-type-now strong,
+.door-type-option strong {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.door-type-now em,
+.door-type-option em {
+  color: var(--muted);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.door-type-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: min(280px, calc(100vw - 24px));
+  max-height: 420px;
+  padding: 5px;
+  overflow: auto;
+}
+
+.door-type-option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.door-type-option:hover {
+  background: var(--hover);
+}
+
+.door-type-option.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.door-type-option img,
+.door-type-option .door-type-none {
+  width: 46px;
+  height: 40px;
+}
+
+/* ---------- 缁勪欢鍒嗙被 ---------- */
+.component-categories {
+  display: flex;
+  gap: 3px;
+  margin: 2px 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.component-categories button {
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.component-categories button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.component-categories button.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.components-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.components-panel > .panel-search {
+  flex: none;
+  margin: 4px 8px 6px 16px;
+}
+
+.components-panel .panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0 8px;
+}
+
+/* One row height for folders, components and layers; only the divider beside the canvas. */
+.component-folder-head,
+.component-row,
+.layer-row,
+.space-row {
+  height: 28px;
+  min-height: 28px;
+}
+
+.component-row {
+  padding-left: 16px;
+}
+
+.row .thumb {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+}
+
+.dock-panel .section {
+  border-bottom: 0;
+}
+
+.component-folder {
+  margin: 0 0 2px;
+}
+
+.component-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.component-folder-head:hover {
+  background: var(--hover);
+}
+
+.component-folder-head svg {
+  color: var(--muted);
+}
+
+.component-folder-head .faint {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.component-folder .component-grid {
+  padding-top: 4px;
+}
+
+.component-subcategories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: -2px 0 6px;
+}
+
+.component-subcategories button {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.component-subcategories button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.component-subcategories button.current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.component-shelf {
+  display: inline-flex;
+  min-width: 78px;
+}
+
+.component-shelf .select {
+  min-width: 78px;
+}
+
+/* ---------- 濉厖鎼滅储 ---------- */
+.fills-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--muted);
+}
+
+.fills-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.fills-search input::placeholder {
+  color: var(--muted);
+}
+
+/* ---------- 绾圭悊濉厖 ---------- */
+.fill-textures,
+.hatch-fills {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.hatch-fill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hatch-fill-grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.hatch-fill-grid button:hover {
+  border-color: var(--accent);
+}
+
+.hatch-fill-grid button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.hatch-fill-grid svg {
+  width: 100%;
+  height: 58px;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+.hatch-fill-grid span {
+  overflow: hidden;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fill-textures-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.fill-textures h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fill-texture-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fill-texture-grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.fill-texture-grid button:hover {
+  background: var(--hover);
+}
+
+.fill-texture-grid button.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.fill-texture-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.fill-texture-grid span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fill-texture-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.fill-texture-scale input {
+  width: 64px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text);
+}
+
+/* ---------- 濉厖绐楀彛閲岀殑绾圭悊 ---------- */
+.fill-texture-rows {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fill-texture-rows-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fill-texture-rows-head .text-button {
+  margin: 0;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.fill-texture-rows-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fill-texture-rows-grid button {
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+}
+
+.fill-texture-rows-grid button:hover {
+  background: var(--hover);
+}
+
+.fill-texture-rows-grid button.active {
+  border-color: var(--accent);
+}
+
+.fill-texture-rows-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.fill-texture-preview {
+  height: 110px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--field);
+}
+
+.fill-texture-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fill-swatch img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* ---------- 濉厖棰勮 ---------- */
+.fill-presets {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.fill-presets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.fill-presets h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fill-preset {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 2px 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fill-preset:hover {
+  background: var(--hover);
+}
+
+.fill-preset .fill-swatch {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.fill-preset .editable {
+  flex: 1;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 鎹曟崏绫诲瀷 ---------- */
+.snap-types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  margin: 6px 0 2px;
+}
+
+/* ---------- 瑙嗗彛鍥惧眰 ---------- */
+.viewport-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 2px 0 6px;
+}
+
+.viewport-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viewport-layer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.viewport-layer input {
+  accent-color: var(--accent);
+}
+
+/* ---------- 妯″瀷绌洪棿 / 甯冨眬 ---------- */
+.spaces h3,
+.space-layers {
+  margin: 12px 0 6px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* The layer rows under that heading: one size, quieter than the heading, however long a name is. */
+.space-layers ~ .row {
+  height: 26px;
+  font-size: 11px;
+}
+
+.space-layers ~ .row .editable {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.space-layers ~ .row.current .editable {
+  font-weight: 600;
+}
+
+/* Layer groups: a short heading for each kind of work, and quiet rows beneath it. */
+.layer-group {
+  margin: 0 0 2px;
+}
+
+.layer-group-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 24px;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+}
+
+.layer-group-head:hover {
+  color: var(--text);
+}
+
+.layer-row {
+  height: 26px;
+  padding-left: 26px;
+  font-size: 11px;
+}
+
+.layer-row .editable {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.layer-row.current .editable {
+  font-weight: 600;
+}
+
+.layer-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.layer-row:hover .layer-actions,
+.layer-row.current .layer-actions,
+.layer-actions:focus-within,
+.layer-actions .on {
+  opacity: 1;
+}
+
+.layer-add-row {
+  padding: 0 0 5px;
+}
+
+.layer-add-row .space-add {
+  width: 100%;
+}
+
+.spaces h3:first-child {
+  margin-top: 0;
+}
+
+.space-section {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.space-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.space-section h3 {
+  margin: 0 0 7px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.space-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 11px;
+  text-align: left;
+}
+
+.space-create:hover {
+  border-color: var(--accent);
+}
+
+/* Model, sheets and layers are the same level of heading. */
+.space-section h3,
+.space-layers {
+  margin: 0 0 7px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.space-layers {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* The sheet names are a little quieter than the section heading. */
+.layout-row .space-name {
+  font-size: 10px;
+}
+
+.model-row {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.model-row .space-name {
+  font-size: 12px;
+}
+
+.sheet-dot {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.layout-row.current .sheet-dot {
+  background: var(--accent);
+}
+
+.space-create em {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.space-group + .space-group {
+  margin-top: 12px;
+}
+
+.space-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.space-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.space-head-add {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+}
+
+.space-head-add:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.space-empty {
+  margin: 2px 0 0 18px;
+  font-size: 11px;
+}
+
+.space-row {
+  min-height: 28px;
+  padding-left: 18px;
+  cursor: pointer;
+}
+
+.space-row-action {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.space-row:hover .space-row-action,
+.space-row.current .space-row-action,
+.space-row-action:focus-within {
+  opacity: 1;
+}
+
+.space-row.current {
+  background: var(--accent-soft);
+}
+
+.space-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.space-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  margin-top: 2px;
+  padding: 0 7px;
+  border: 1px dashed var(--border);
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: left;
+}
+
+.space-add:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.space-layers {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- CAD 鍛戒护琛?---------- */
+.command-line {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  z-index: 40;
+  width: min(460px, calc(100vw - 40px));
+  overflow: hidden;
+  border: 1px solid #34373c;
+  border-radius: 7px;
+  background: #1f1f1f;
+  color: #fff;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 28%);
+  transform: translateX(-50%);
+}
+
+.command-line-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #34373c;
+}
+
+.command-line-mark {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: #5b8def;
+}
+
+.command-line input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.command-line input::placeholder {
+  color: #8e939b;
+}
+
+.command-line-list {
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.command-line-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 29px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #d9dce1;
+  text-align: left;
+}
+
+.command-line-list button.current,
+.command-line-list button:hover {
+  background: #33373d;
+  color: #fff;
+}
+
+.command-line-list kbd {
+  min-width: 34px;
+  color: #8fa8df;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.command-line-list .hint {
+  padding: 7px;
+  color: #8e939b;
+}
+
+/* ---------- 鏍囨敞鍛戒护琛?---------- */
+.command-bar {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 300px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 7px;
+  background: #1f1f1f;
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+.command-bar-mark {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: #5b8def;
+}
+
+.command-bar > span:nth-child(2) {
+  flex: 1;
+}
+
+.command-bar-modes {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.command-bar-modes .icon-button {
+  width: 26px;
+  height: 26px;
+  color: #c7c7c7;
+}
+
+.command-bar-modes .icon-button:hover {
+  background: #333;
+  color: #fff;
+}
+
+.command-bar-modes .icon-button.active {
+  background: #343434;
+  color: #fff;
+}
+
+.viewport-bar-scale {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #3b3b3b;
+  border-radius: 4px;
+  color: #c7c7c7;
+}
+
+.viewport-bar-scale input {
+  width: 46px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: right;
+  outline: none;
+}
+
+.command-bar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 7px;
+  border: 1px solid #3b3b3b;
+  border-radius: 4px;
+  background: none;
+  color: #ddd;
+  font-size: 11px;
+}
+
+.command-bar-action:hover {
+  background: #333;
+  color: #fff;
+}
+
+.command-bar-action[aria-pressed='true'] {
+  border-color: #5b8def;
+  color: #fff;
+}
+
+.command-bar-done {
+  min-width: 58px;
+  height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: #4d7fe6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.command-bar-done:hover {
+  background: #5b8def;
+}
+
+/* ---------- 鏍囧噯绐楀彛 ---------- */
+.dialog.standard-window {
+  display: flex;
+  width: min(390px, calc(100vw - 36px));
+  max-height: min(760px, calc(100vh - 36px));
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.dialog.standard-window header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog.standard-window header h2 {
+  flex: 1;
+}
+
+.standard-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.standard-head-actions .text-button {
+  margin: 0;
+}
+
+.standard-window-body {
+  overflow-y: auto;
+  padding: 6px 8px 12px;
+}
+
+/* ---------- 琛ㄦ牸闈㈡澘 ---------- */
+.table-choices h3,
+.table-list h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.table-choice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.table-choice:hover {
+  background: var(--hover);
+}
+
+.table-choice svg {
+  color: var(--muted);
+}
+
+.table-list {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.table-row-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 濉厖涓嬫柟鐨勮〃鏍?---------- */
+.fills-tables {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.fills-tables h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fills-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11px;
+}
+
+.fills-table th {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.fills-table td {
+  overflow: hidden;
+  padding: 5px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fills-table th:last-child,
+.fills-table td:last-child {
+  width: 34px;
+  text-align: right;
+}
+
+.fills-table tbody tr:not(:has(td[colspan])) {
+  cursor: pointer;
+}
+
+.fills-table tbody tr:not(:has(td[colspan])):hover {
+  background: var(--hover);
+}
+
+
+/* ---------- 渚ц竟鏍忓彲璇绘€?---------- */
+:root {
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC",
+    "Source Han Sans SC", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-sans: var(--font-ui);
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-ui);
+  letter-spacing: 0.005em;
+}
+
+.dock-panel,
+.chijian-topbar,
+.toolbar,
+.color-menu,
+.menu-list {
+  font-family: var(--font-ui);
+}
+
+/* A little more room for words, and a little more weight in the quiet labels. */
+.component-folder-head,
+.component-row .component-name,
+.layer-row,
+.layer-row .editable,
+.space-row,
+.chijian-doc-tabs button {
+  font-size: 12px;
+}
+
+.component-folder-head,
+.component-row,
+.layer-row,
+.space-row {
+  height: 30px;
+  min-height: 30px;
+}
+
+.row .thumb {
+  width: 24px;
+  height: 24px;
+}
+
+.panel-search {
+  height: 32px;
+  font-size: 12px;
+}
+
+.layer-group-head,
+.space-layers,
+.space-section h3 {
+  font-size: 12px;
+}
+
+.dock .dv-tab {
+  font-size: 12px;
+}
+
+.space-layers ~ .row,
+.space-layers ~ .row .editable {
+  font-size: 12px;
+}
+
+
+/* Layer names sit quietly under their colour, with their lock, eye and cross always in reach. */
+.layer-row .editable {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  color: var(--muted);
+}
+
+.layer-row.current .editable {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.layer-actions {
+  gap: 0;
+  opacity: 1;
+}
+
+.layer-actions .icon-button {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.layer-actions .icon-button:hover {
+  color: var(--text);
+}
+
+
+/* Properties headings are one step larger than the rows they name. */
+.section h3 {
+  font-size: 12px;
+}
+
+/* The sheet and add-layer buttons are fields: their words sit in the middle. */
+.space-create,
+.space-add {
+  justify-content: center;
+  padding-right: 9px;
+  padding-left: 9px;
+  text-align: center;
+}
+
+.space-create > span {
+  flex: none;
+}
+
+
+/* Layouts: a picture of every sheet, side by side. */
+.layouts-panel {
+  padding: 2px 0 8px;
+}
+
+.layout-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 10px 8px;
+}
+
+.layout-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  text-align: left;
+}
+
+.layout-card:hover,
+.layout-card.current {
+  border-color: var(--accent);
+}
+
+.layout-card.current {
+  background: var(--accent-soft);
+}
+
+.layout-thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.layout-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.layout-card-name {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-card-delete {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--danger-text);
+  opacity: 0;
+}
+
+.layout-card:hover .layout-card-delete,
+.layout-card.current .layout-card-delete {
+  opacity: 1;
+}
+
+.layout-card-delete:hover {
+  background: var(--hover);
+}
+
+
+/* Layouts: a fixed search over a vertical column of sheet thumbnails. */
+.layouts-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.layouts-panel > .panel-search {
+  flex: none;
+  width: calc(100% - 20px);
+  margin: 4px 10px 6px;
+  background: var(--field);
+}
+
+.layouts-panel .layout-cards {
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 10px 10px;
+}
+
+.layouts-panel .layout-thumb {
+  aspect-ratio: 420 / 297;
+}
+
+.layout-card-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.layout-card-sheet {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Compact layout cards: a wide strip of paper, a name, and only the actions on hover. */
+.layouts-panel .layout-cards {
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.layouts-panel .layout-card {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+}
+
+.layouts-panel .layout-thumb {
+  aspect-ratio: 2.55 / 1;
+}
+
+.layouts-panel .layout-card-name {
+  overflow: hidden;
+  padding: 0 1px;
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-card-export,
+.layout-card-delete {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--panel);
+  opacity: 0;
+}
+
+.layout-card-export {
+  right: 28px;
+  color: var(--text);
+}
+
+.layout-card-delete {
+  right: 6px;
+}
+
+.layout-card:hover .layout-card-export,
+.layout-card:hover .layout-card-delete,
+.layout-card.current .layout-card-export,
+.layout-card.current .layout-card-delete {
+  opacity: 1;
+}
+
+.layout-card-export:hover,
+.layout-card-delete:hover {
+  background: var(--hover);
+}
+
+
+/* The grid must not stretch the last card down the empty rest of the panel. */
+.layouts-panel .layout-cards {
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+
+.layouts-panel .layout-card {
+  align-self: start;
+  height: max-content;
+}
+
+.layout-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+
+/* The thumbnail is a wide strip: fill it with the sheet instead of letterboxing it with white. */
+.layouts-panel .layout-thumb img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+
+
+/* Show the whole sheet: the box takes the paper's own proportions, so nothing is cropped. */
+.layouts-panel .layout-thumb img {
+  object-fit: contain;
+  padding: 0;
+}
+
+
+/* A small inset around the sheet, so its frame and title block read as a miniature page. */
+.layouts-panel .layout-thumb {
+  box-sizing: border-box;
+  padding: 4px;
+  background: var(--panel);
+}
+
+
+/* Layout rows in the black studio: a numbered title, then the whole sheet on a dark mat. */
+.layouts-panel .layout-cards {
+  gap: 12px;
+  padding: 2px 8px 12px;
+}
+
+.layouts-panel .layout-card {
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.layouts-panel .layout-card:hover,
+.layouts-panel .layout-card.current {
+  border: 0;
+  background: none;
+}
+
+.layouts-panel .layout-card-name {
+  padding: 0 2px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.layouts-panel .layout-card.current .layout-card-name {
+  color: var(--accent);
+}
+
+.layouts-panel .layout-thumb {
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.layouts-panel .layout-thumb img {
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+
+
+.layouts-panel .layout-card-export,
+.layouts-panel .layout-card-delete {
+  top: 34px;
+}
+
+
+/* The sheet sits small on a dark mat, like a page preview, not filling the card. */
+.layouts-panel .layout-thumb {
+  display: grid;
+  aspect-ratio: 1.55;
+  padding: 18px;
+  place-items: center;
+}
+
+.layouts-panel .layout-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+
+/* Keep the sheet visibly smaller than its mat, whatever the paper's own ratio. */
+.layouts-panel .layout-thumb {
+  padding: 14px;
+}
+
+.layouts-panel .layout-thumb img {
+  width: 76% !important;
+  height: 76% !important;
+  object-fit: contain;
+}
+
+
+/* Shorter mat: less grey above and below the sheet, while the sheet stays complete. */
+.layouts-panel .layout-thumb {
+  aspect-ratio: 1.9;
+  padding: 7px 14px;
+}
+
+.layouts-panel .layout-thumb img {
+  width: 82% !important;
+  height: 86% !important;
+}
+
+
+/* Three dots for a layout's export menu, over its sheet. */
+.layouts-panel .layout-card-more {
+  position: absolute;
+  top: 32px;
+  right: 7px;
+  opacity: 1;
+}
+
+.layouts-panel .layout-card-more .icon-button {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* ---------- Figma-like surfaces ---------- */
+.chijian-topbar { background: var(--panel); }
+.dock .dv-groupview:not(.drawing-group),
+.dock .dv-groupview:not(.drawing-group) .dv-content-container { background: var(--panel); }
+.dock .dv-groupview.drawing-group { background: var(--bg); }
+
+/* Figma surface colours, after every other rule. */
+:root[data-theme='dark'] .chijian-topbar { background: #2c2c2c !important; }
+:root[data-theme='dark'] .dock,
+:root[data-theme='dark'] .dock .dv-groupview,
+:root[data-theme='dark'] .dock .dv-content-container,
+:root[data-theme='dark'] .dock .dock-panel { background-color: #2c2c2c !important; }
+:root[data-theme='dark'] .dock .dv-groupview.drawing-group,
+:root[data-theme='dark'] .dock .dv-groupview.drawing-group .dv-content-container { background-color: #1e1e1e !important; }
+:root[data-theme='dark'] .dock .panel-search { background: #383838 !important; }
+
+/* Keep the canvas focus: no model/sheet tabs across the top, and no icon rail on the right. */
+.chijian-doc-tabs { display: none !important; }
+.dock .dv-groupview:has(.panel-frame[data-panel='properties']) > .dv-groupview-header-vertical {
+  display: none !important;
+}
+
+/* The drawing runs to the top edge; the topbar floats over it instead of taking a row. */
+.app { position: relative; }
+.chijian-topbar {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+  left: 0;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The middle of the topbar is a real hole: it neither paints nor catches the pointer. */
+.chijian-topbar {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  pointer-events: none !important;
+}
+.chijian-topbar .chijian-top-left,
+.chijian-topbar .chijian-top-right,
+.chijian-topbar button,
+.chijian-topbar input,
+.chijian-topbar .editable,
+.chijian-topbar .chijian-menu-pop {
+  pointer-events: auto;
+}
+
+/* Equal specificity with the dark-mode panel rule above, so the cut-out wins in both themes. */
+:root[data-theme='dark'] .chijian-topbar {
+  background: transparent !important;
+}
+
+
+/* In dark mode the "add" rows are raised from the panel: same light grey in both places. */
+:root[data-theme='dark'] .space-create,
+:root[data-theme='dark'] .space-add {
+  background: #383838;
+  border-color: transparent;
+}
+
+/* Panel headers sit on the same surface as the panel they title. */
+.panel-head,
+.group-head {
+  background: var(--panel);
+}
+
+/* Components as asset cards: a large preview, then its name and count. */
+.components-panel .component-folder {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px 12px;
+}
+.components-panel .component-folder-head {
+  margin: 0 -2px;
+}
+.components-panel .component-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--bg);
+}
+.components-panel .component-row:hover,
+.components-panel .component-row.selected {
+  border-color: var(--accent);
+}
+.components-panel .component-row.unused {
+  opacity: 0.55;
+}
+.components-panel .component-row .thumb {
+  width: auto;
+  height: 104px;
+  margin: 6px 6px 0;
+  border-radius: 6px;
+  background: var(--field);
+  object-fit: contain;
+}
+.components-panel .component-row .component-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px 9px;
+  font-size: 12px;
+  color: var(--text);
+}
+.components-panel .component-row .component-name .editable,
+.components-panel .component-row .component-name .inline-input {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.components-panel .component-row .component-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 26px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.components-panel .component-row:hover .component-actions,
+.components-panel .component-row.selected .component-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.components-panel .component-row .component-shelf {
+  display: none;
+}
+
+/* The assistant, always at hand in the left rail. */
+.ai-rail-launch {
+  position: fixed;
+  left: 8px;
+  bottom: 88px;
+  z-index: 300;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 22%);
+}
+.ai-rail-launch:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The assistant as a drawer over the drawing, never taking the left panels. */
+.assistant-drawer {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 0;
+  z-index: 240;
+  display: flex;
+  width: 340px;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: -12px 0 32px rgb(0 0 0 / 20%);
+}
+.assistant-drawer > header {
+  display: flex;
+  flex: none;
+  height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.assistant-drawer > header strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.assistant-drawer > header button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.assistant-drawer > header button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.assistant-drawer .assistant-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The assistant docks beside the left icon rail, which stays visible. */
+.assistant-drawer {
+  left: 60px;
+  right: auto;
+  width: 300px;
+  border-left: 0;
+  border-right: 1px solid var(--border);
+  box-shadow: 12px 0 28px rgb(0 0 0 / 16%);
+}
+
+/* Keep the assistant column flush with the sidebar: its surface runs to the top edge. */
+.assistant-drawer {
+  top: 0;
+  box-sizing: border-box;
+  padding-top: 64px;
+}
+
+/* The assistant starts below the topbar: it must not cover the toolbar. */
+.assistant-drawer {
+  top: 64px;
+  padding-top: 0;
+}
+
+/* Docked, not floating: no shadow, one clean edge. */
+.assistant-drawer {
+  box-shadow: none;
+  border-left: 0;
+}
+
+/* Sign-in screen, in the same surface language as the editor. */
+.auth-screen {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+}
+.auth-card {
+  display: flex;
+  width: min(360px, calc(100vw - 32px));
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 18%);
+}
+.auth-card .logo {
+  align-self: center;
+}
+.auth-card h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+.auth-lead {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.auth-card input {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+.auth-card input:focus {
+  border-color: var(--accent);
+}
+.auth-error,
+.auth-notice {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.auth-error {
+  color: var(--danger-text);
+}
+.auth-notice {
+  color: var(--accent);
+}
+.auth-submit {
+  height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.auth-submit:disabled {
+  opacity: 0.6;
+}
+.auth-switch {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+}
+.auth-switch:hover {
+  color: var(--text);
+}
+
+/* The avatar is the account menu after sign-in. */
+button.chijian-me {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+}

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "furniture",
+    "name": "Furniture",
+    "description": "Beds, seating, tables and storage for furnishing a plan.",
+    "file": "furniture.opencalque",
+    "components": 1,
+    "categories": {
+      "furniture_9": "living"
+    },
+    "translations": {
+      "fr": {
+        "Furniture": "Mobilier",
+        "Beds, seating, tables and storage for furnishing a plan.": "Lits, sièges, tables et rangements pour meubler un plan.",
+        "Coffee table, round": "Table basse ronde"
+      },
+      "es": {
+        "Furniture": "Mobiliario",
+        "Beds, seating, tables and storage for furnishing a plan.": "Camas, asientos, mesas y almacenaje para amueblar un plano.",
+        "Coffee table, round": "Mesa de centro redonda"
+      },
+      "de": {
+        "Furniture": "Möbel",
+        "Beds, seating, tables and storage for furnishing a plan.": "Betten, Sitzmöbel, Tische und Stauraum zum Möblieren eines Plans.",
+        "Coffee table, round": "Couchtisch, rund"
+      },
+      "zh": {
+        "Furniture": "家具",
+        "Beds, seating, tables and storage for furnishing a plan.": "床、座椅、桌子和储物家具，用于平面布置。",
+        "Coffee table, round": "圆形茶几"
+      },
+      "ja": {
+        "Furniture": "家具",
+        "Beds, seating, tables and storage for furnishing a plan.": "ベッド、いす、テーブル、収納で図面に家具を配置します。",
+        "Coffee table, round": "丸いローテーブル"
+      },
+      "ko": {
+        "Furniture": "가구",
+        "Beds, seating, tables and storage for furnishing a plan.": "평면도에 가구를 배치하기 위한 침대, 의자, 테이블, 수납가구.",
+        "Coffee table, round": "원형 커피 테이블"
+      },
+      "tr": {
+        "Furniture": "Mobilya",
+        "Beds, seating, tables and storage for furnishing a plan.": "Bir planı döşemek için yataklar, oturma elemanları, masalar ve dolaplar.",
+        "Coffee table, round": "Sehpa, yuvarlak"
+      }
+    }
+  },
+  {
+    "id": "bathroom",
+    "name": "Bathroom",
+    "description": "Sanitary fittings.",
+    "file": "bathroom.opencalque",
+    "components": 0,
+    "translations": {
+      "fr": {
+        "Bathroom": "Salle de bain",
+        "Sanitary fittings.": "Appareils sanitaires."
+      },
+      "es": {
+        "Bathroom": "Baño",
+        "Sanitary fittings.": "Aparatos sanitarios."
+      },
+      "de": {
+        "Bathroom": "Bad",
+        "Sanitary fittings.": "Sanitärobjekte."
+      },
+      "zh": {
+        "Bathroom": "卫生间",
+        "Sanitary fittings.": "卫生洁具。"
+      },
+      "ja": {
+        "Bathroom": "浴室・トイレ",
+        "Sanitary fittings.": "衛生器具。"
+      },
+      "ko": {
+        "Bathroom": "욕실",
+        "Sanitary fittings.": "위생 기구."
+      },
+      "tr": {
+        "Bathroom": "Banyo",
+        "Sanitary fittings.": "Vitrifiye ve armatürler."
+      }
+    }
+  },
+  {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "description": "Units and appliances on a 600 mm module.",
+    "file": "kitchen.opencalque",
+    "components": 0,
+    "translations": {
+      "fr": {
+        "Kitchen": "Cuisine",
+        "Units and appliances on a 600 mm module.": "Meubles et appareils sur un module de 600 mm."
+      },
+      "es": {
+        "Kitchen": "Cocina",
+        "Units and appliances on a 600 mm module.": "Muebles y electrodomésticos en módulo de 600 mm."
+      },
+      "de": {
+        "Kitchen": "Küche",
+        "Units and appliances on a 600 mm module.": "Schränke und Geräte im 600-mm-Raster."
+      },
+      "zh": {
+        "Kitchen": "厨房",
+        "Units and appliances on a 600 mm module.": "按 600 mm 模数排布的橱柜和电器。"
+      },
+      "ja": {
+        "Kitchen": "キッチン",
+        "Units and appliances on a 600 mm module.": "600 mm モジュールのキャビネットと家電。"
+      },
+      "ko": {
+        "Kitchen": "주방",
+        "Units and appliances on a 600 mm module.": "600 mm 모듈의 수납장과 가전."
+      },
+      "tr": {
+        "Kitchen": "Mutfak",
+        "Units and appliances on a 600 mm module.": "600 mm modülde dolaplar ve cihazlar."
+      }
+    }
+  }
+]

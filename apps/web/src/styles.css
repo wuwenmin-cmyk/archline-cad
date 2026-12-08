@@ -1,0 +1,6485 @@
+﻿:root {
+  --bg: #ffffff;
+  --border: #e6e6e6;
+  --text: #1e1e1e;
+  --muted: #8a8a8a;
+  --faint: #bdbdbd;
+  --hover: #f3f3f3;
+  --pressed: #dcdcdc;
+  --accent: #0d99ff;
+  --accent-soft: #e5f4ff;
+  --on-accent: #ffffff;
+  /* A panel's tab in front, and another under the pointer. */
+  --tab-front: #ebebeb;
+  --tab-hover: #f5f5f5;
+  /* A button under the pointer on a tinted background (the sections of Preferences). */
+  --strip-hover: #ececec;
+  /* Components and banners. */
+  --special: #7b61ff;
+  --danger: #e5484d;
+  --danger-text: #c2272d;
+  /* Dark notes over the drawing: toasts, badges. */
+  --note: #1e1e1e;
+  /* The edge of a colour swatch, so white shows on white and black on black. */
+  --swatch-edge: rgb(0 0 0 / 18%);
+  /* What dims the app behind a window. */
+  --veil: rgb(0 0 0 / 18%);
+  /* A hairline round what floats over the drawing. */
+  --ring: rgb(0 0 0 / 6%);
+  color-scheme: light;
+  font: 12px/16px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+}
+
+/* The dark theme changes only the colours above; `theme.ts` sets the attribute. */
+:root[data-theme='dark'] {
+  --bg: #2c2c2c;
+  --border: #444444;
+  --text: #e8e8e8;
+  --muted: #a0a0a0;
+  --faint: #6b6b6b;
+  --hover: #383838;
+  --pressed: #505050;
+  --accent-soft: #1d3a52;
+  --tab-front: #3f3f3f;
+  --tab-hover: #353535;
+  --strip-hover: #303030;
+  --special: #9d8bff;
+  --danger: #ff6369;
+  --danger-text: #ff8a8f;
+  --note: #454545;
+  --swatch-edge: rgb(255 255 255 / 22%);
+  --veil: rgb(0 0 0 / 45%);
+  --ring: rgb(255 255 255 / 10%);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* What can be clicked shows the hand (the owner's choice), as a rule that any style of its own
+   overrides (`:where` weighs nothing): a disabled button, a row a click does nothing to, keep the
+   arrow. Where a thing is both clicked and dragged, the click's hand wins over a hand to grab it. */
+:where(button:not(:disabled), input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), [role='button'], [role='tab'], [role='menuitem'], [role='menuitemradio'], [role='option']:not([aria-disabled='true'])) {
+  cursor: pointer;
+}
+
+/* The app's dropdown (Select.tsx): what is chosen, a chevron at its end, and the list it opens,
+   drawn as the menus are. Where it sits says its size and its box (.field, .pref-field鈥?. */
+.select {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  text-align: left;
+  cursor: pointer;
+  outline: 0;
+}
+
+.select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.select:focus-visible,
+.select[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  flex: none;
+  color: var(--muted);
+}
+
+.select-list {
+  position: fixed;
+  z-index: 200;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  user-select: none;
+}
+
+.select-group {
+  margin: 8px 8px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 12px 0 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.select-option.active {
+  background: var(--hover);
+}
+
+.select-option.disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.select-tick {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 16px;
+  color: var(--accent);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+}
+
+/* Panels around the drawing */
+
+.dock {
+  flex: 1;
+  min-height: 0;
+  /* What the panels stack inside them stays inside: the handles between panels (z-index 99 in
+     dockview) would otherwise come over the windows, menus and messages laid over the app, and
+     a click on a dialog where it covers one would grab the panel's edge instead. */
+  isolation: isolate;
+  --dv-group-view-background-color: var(--bg);
+  --dv-tabs-and-actions-container-background-color: var(--bg);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--bg);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--bg);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--bg);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--bg);
+  --dv-activegroup-visiblepanel-tab-color: var(--text);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted);
+  --dv-separator-border: var(--border);
+  --dv-paneview-header-border-color: var(--border);
+  --dv-tab-divider-color: transparent;
+  --dv-tabs-and-actions-container-height: 32px;
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-drag-over-background-color: rgb(13 153 255 / 14%);
+  --dv-drag-over-border-color: var(--accent);
+  --dv-active-sash-color: var(--accent);
+}
+
+/* The header of a group of panels (`RailTab`, `GroupHead` and `fitHeaders` in Layout.tsx). A group
+   of several is a rail of their icons down its left side, the one in front on a soft rounded
+   background, and each panel has its name in a row of its own at its top (`PanelFrame`). A group of
+   one is a row at the top with the panel's name, its buttons and its cross. Either way the panel is
+   dragged by its icon or its name to another group, or out to stand alone. No line runs under a
+   panel's name: the row and what the panel shows are one surface. */
+
+.dock {
+  /* The rail's width, and the row's height: the library sizes a header across its tabs. */
+  --dv-tabs-and-actions-container-height: 36px;
+  --dv-activegroup-visiblepanel-tab-background-color: transparent;
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+}
+
+.dock .dv-groupview-header-vertical {
+  box-shadow: inset -1px 0 0 var(--border);
+}
+
+.dock .dv-tabs-container {
+  gap: 0;
+}
+
+.dock .dv-tabs-container .dv-tab {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The library wraps what a tab draws in an element of its own, a block. */
+.dock .dv-tab > .dv-react-part {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.rail-tab {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A header never shows a scrollbar. A rail too short for its icons scrolls with the wheel (its
+   own scrollbar, with arrows, came up while an icon was dragged to its corner); the row of a panel
+   alone fits its name to its width (below). */
+.dock .dv-tabs-and-actions-container,
+.dock .dv-tabs-and-actions-container * {
+  scrollbar-width: none;
+}
+
+/* The row at the top of a panel alone: its name takes the room its buttons leave, cut with "鈥?,
+   and in a column too narrow for it, only its icon is shown. The buttons never give way. */
+.dock .dv-tabs-and-actions-container:not(.dv-groupview-header-vertical) > .dv-tabs-container {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dock .dv-tabs-and-actions-container:not(.dv-groupview-header-vertical) > .dv-tabs-container > .dv-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.dock .dv-tabs-and-actions-container:not(.dv-groupview-header-vertical) > .dv-void-container {
+  flex: 0 0 0;
+}
+
+.dock .dv-tabs-and-actions-container:not(.dv-groupview-header-vertical) > .dv-right-actions-container {
+  flex: none;
+}
+
+@container (max-width: 72px) {
+  .dock .dv-tab .rail-name {
+    display: none;
+  }
+}
+
+/* In a rail: the icon alone. Nothing between the last icon and the empty part of the rail, so that
+   a drop after the last one is marked at one place, from either. */
+.dock .dv-tabs-container-vertical {
+  padding: 4px 0 0;
+}
+
+.dock .dv-tabs-container-vertical .dv-tab {
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.dock .dv-tabs-container-vertical .rail-tab {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.dock .dv-tabs-container-vertical .rail-name {
+  display: none;
+}
+
+.dock .dv-tabs-container-vertical .dv-tab.dv-inactive-tab:hover {
+  color: var(--text);
+}
+
+.dock .dv-tabs-container-vertical .dv-tab.dv-inactive-tab:hover .rail-tab {
+  background-color: var(--tab-hover);
+}
+
+.dock .dv-tabs-container-vertical .dv-tab.dv-active-tab {
+  color: var(--text);
+}
+
+.dock .dv-tabs-container-vertical .dv-tab.dv-active-tab .rail-tab {
+  background-color: var(--tab-front);
+}
+
+/* In a row: its icon and its name, as the title of the panel, as in the row of a panel under a rail. */
+.dock .dv-tabs-container:not(.dv-tabs-container-vertical) .dv-tab {
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 12px;
+  color: var(--text);
+}
+
+.dock .dv-tabs-container:not(.dv-tabs-container-vertical) .rail-tab {
+  gap: 8px;
+}
+
+.dock .dv-tabs-container:not(.dv-tabs-container-vertical) .rail-tab > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.dock .dv-tabs-container:not(.dv-tabs-container-vertical) .rail-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding-right: 6px;
+}
+
+
+/* While a panel is dragged (`dock-dragging`, set in Layout.tsx), the pointer is placing, not
+   pointing: one cursor over everything, which no element changes on the way, and no hover. */
+html.dock-dragging,
+html.dock-dragging * {
+  cursor: grabbing !important;
+}
+
+/* What the panels and the drawing show does not answer the pointer either: no row lit up under it,
+   no tooltip, no outline on the drawing. The library finds where a drop goes from its own
+   containers around them, which still do. */
+html.dock-dragging .dock .dv-content-container * {
+  pointer-events: none !important;
+}
+
+html.dock-dragging .dock .dv-tabs-container-vertical .dv-tab.dv-inactive-tab:hover {
+  color: var(--muted);
+}
+
+html.dock-dragging .dock .dv-tabs-container-vertical .dv-tab.dv-inactive-tab:hover .rail-tab {
+  background-color: transparent;
+}
+
+/* Where a dragged panel will land in a header: a short bar between two icons of a rail, or after
+   the last one over the empty part of the rail, or beside the name in a row, rather than a tinted
+   box. */
+.dock .dv-tabs-container .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line,
+.dock .dv-void-container.dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center {
+  border: 0;
+  background: linear-gradient(var(--accent), var(--accent)) left center / 2px 20px no-repeat;
+  /* The library slides its mark from where it was: from one icon to the next, it swept across. */
+  transition: none;
+}
+
+.dock .dv-tabs-container .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line.dv-drop-target-right {
+  background-position: right center;
+}
+
+.dock .dv-tabs-container-vertical .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line,
+.dock .dv-groupview-header-vertical .dv-void-container.dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center {
+  background-position: center top;
+  background-size: 24px 2px;
+}
+
+/* A bar between two icons lies across the line between them, 1 px on each side, whichever of the
+   two the pointer is on (the lower half of the one above or the upper half of the one below), and
+   so does the bar after the last icon, from that icon or from the empty part of the rail under it:
+   one drop, one place. */
+.dock .dv-tabs-container-vertical .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line.dv-drop-target-top {
+  margin-top: -1px;
+}
+
+.dock .dv-tabs-container-vertical .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line.dv-drop-target-bottom {
+  margin-top: 1px;
+}
+
+.dock .dv-groupview-header-vertical .dv-void-container.dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center {
+  margin-top: -1px;
+}
+
+.dock .dv-tabs-container-vertical .dv-drop-target > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-selection-line.dv-drop-target-bottom {
+  background-position: center bottom;
+}
+
+/* Where a dragged panel will go beside a group, above, below or to one side of it: a line along the
+   edge, drawn by `dropLine` in Layout.tsx over the panels and centred on the edge. The library's own
+   mark for it, a box over half the group, is not shown. */
+.dock .dv-content-container > .dv-drop-target-dropzone > .dv-drop-target-selection:is(.dv-drop-target-top, .dv-drop-target-bottom, .dv-drop-target-left, .dv-drop-target-right) {
+  border: 0;
+  background: none;
+}
+
+.drop-line {
+  position: fixed;
+  z-index: 10000;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* At the left or right edge of the window, the line down that edge says where the panel goes: the
+   library's marks for the group under the pointer are not shown meanwhile. */
+.dock.edge-drop .dv-drop-target-selection {
+  visibility: hidden;
+}
+
+/* The empty part of a rail, or of the row at the top of a panel alone, drags nothing
+   (`stopGroupDrags` in Layout.tsx): no hand there. */
+.dock .dv-tabs-and-actions-container .dv-void-container.dv-draggable {
+  cursor: default;
+}
+
+/* Dropped in the middle of a group, a panel joins it: the whole group is outlined, its row or its
+   rail with what it shows, since they are what the panel will share. */
+.dock .dv-groupview:not(.drawing-group) > .dv-content-container > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center {
+  border: 0;
+  background: none;
+}
+
+.dock .dv-groupview:not(.drawing-group) > .dv-content-container > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center::after {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--dv-drag-over-border);
+  background-color: var(--dv-drag-over-background-color);
+  content: '';
+}
+
+.dock .dv-groupview-header-top:not(.drawing-group) > .dv-content-container > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center::after {
+  top: calc(-1 * var(--dv-tabs-and-actions-container-height));
+}
+
+.dock .dv-groupview-header-left:not(.drawing-group) > .dv-content-container > .dv-drop-target-dropzone > .dv-drop-target-selection.dv-drop-target-center::after {
+  left: calc(-1 * var(--dv-tabs-and-actions-container-height));
+}
+
+/* What follows the pointer while a panel is dragged: a copy the library makes of its icon or name,
+   in <body>, outside the panels, so it is styled here, lifted. */
+body > .dv-tab-ghost-drag .rail-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background-color: var(--tab-front);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%), 0 0 0 1px var(--ring);
+  color: var(--text);
+}
+
+body > .dv-tab-ghost-drag .rail-name {
+  display: none;
+}
+
+body > .dv-tab-ghost-drag::after {
+  display: none;
+}
+
+/* The row at the top of a panel under a rail: its name, its buttons, the cross that closes it.
+   What the panel shows scrolls under it. */
+.panel-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.panel-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+}
+
+.panel-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+
+.panel-fill {
+  flex: 1;
+  min-height: 0;
+}
+
+/* What a panel shows scrolls under a thumb laid over its right edge (`ScrollThumb`), not the
+   system's scrollbar, which kept a strip of the panel for itself; nothing moves sideways when the
+   panel grows short enough to scroll. */
+.panel-scroll {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dock-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* The Properties panel's own box scrolls nothing: the panel does. */
+.dock-panel .panel-body {
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+.scroll-thumb {
+  position: absolute;
+  right: 2px;
+  z-index: 2;
+  width: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s, width 0.1s;
+  pointer-events: none;
+}
+
+.scroll-thumb.awake {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-thumb:hover,
+.scroll-thumb.dragging {
+  width: 8px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Top bar */
+
+.menubar {
+  display: flex;
+  flex: none;
+  height: 36px;
+  align-items: center;
+  gap: 2px;
+  /* In the desktop app this bar is also the top of the window: it is what the window is dragged
+     by, and it leaves room for the system's buttons, wherever the system puts them. */
+  padding: 0 calc(8px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) 0 calc(8px + env(titlebar-area-x, 0px));
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+.menubar button,
+.menubar .menu,
+.menubar .editable,
+.menubar input {
+  -webkit-app-region: no-drag;
+}
+
+.menubar-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 4px;
+  font-size: 13px;
+}
+
+.menubar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+}
+
+.menubar-item:hover,
+.menubar-item.open {
+  background: var(--hover);
+}
+
+.menubar-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* Renaming the drawing happens where its name is: the field is as wide as the text, which stays put. */
+.menubar-name .inline-input {
+  flex: 0 1 auto;
+  field-sizing: content;
+  min-width: 4ch;
+  font: inherit;
+  text-align: center;
+}
+
+/* Panels */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+
+.panel:last-child {
+  border-right: 0;
+  border-left: 1px solid var(--border);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The last section of a panel draws no line under itself: the edge of the panel is one already. */
+.dock-panel .section:last-child {
+  border-bottom: 0;
+}
+
+.section h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 8px 0 16px;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* A heading that folds its section: the arrow stands in the margin, so that titles and names stay in line. */
+.section-fold {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 24px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.section-fold > svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.12s;
+}
+
+.section-fold:hover > svg {
+  color: var(--text);
+}
+
+.section.folded .section-fold > svg {
+  transform: rotate(-90deg);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px 0 18px;
+  cursor: default;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+/* A part of a view, under its row (its camera or line, its picture): what it is, not an object of its own. */
+.row.view-part {
+  color: var(--muted);
+}
+
+.row.view-part > .view-part-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A view of another page looking at this one: the same object, faint, with the name of its page. */
+.row.foreign-view > :not(.view-part-page):not(.icon-button) {
+  opacity: 0.6;
+}
+
+.row.foreign-view > .view-part-page {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Its line on the plan of another page: faint, with that page's name at the end of the row. */
+.row.view-part.elsewhere > :not(.view-part-page) {
+  opacity: 0.55;
+}
+
+.row.view-part > .view-part-page {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.row.selected {
+  background: var(--accent-soft);
+}
+
+.row.current {
+  box-shadow: inset 2px 0 var(--accent);
+  font-weight: 600;
+}
+
+.row > span:first-of-type,
+.row > .editable {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+.hint {
+  margin: 4px 16px;
+  color: var(--muted);
+}
+
+/* Something that is not as it should be, and what to do about it. */
+.hint.warning {
+  color: var(--danger-text);
+}
+
+.hint.warning .text-button,
+.hint .text-button {
+  margin: 0;
+  padding: 0;
+}
+
+.faint {
+  color: var(--faint);
+  font-style: normal;
+}
+
+/* Controls */
+
+/*
+ * Every button that is an icon looks one way, set here once (the owner's choice): rounded by
+ * 6 px whatever its size, light at rest so that what it acts on stands out, dark on a tint of the
+ * text's colour under the pointer (a tint, so that it shows on a selected row as on any other), dark
+ * without the tint while what it switches is on (`on`: a lock, the link of a width to a height), and in
+ * the accent colour while it is in use (`active`: a tool, sending). Where they sit sets only their
+ * size; the tools of the bar under the drawing, the main controls, are dark at rest.
+ */
+.icon-button {
+  --icon-tint: color-mix(in srgb, var(--text) 9%, transparent);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled),
+.icon-button[aria-expanded='true'] {
+  background: var(--icon-tint);
+  color: var(--text);
+}
+
+/* Switched on: dark, on no background of its own, which would read as the pointer being there. */
+.icon-button.on {
+  color: var(--text);
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The tool in use stays in its colour under the pointer, a shade darker; the plain hover would leave a white icon on a pale button. */
+.icon-button.active:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+  filter: brightness(0.92);
+}
+
+.text-button {
+  margin: 4px 12px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.field .text-button {
+  margin: 0;
+}
+
+/* A list parameter (`ListField`): a line for each row, its fields side by side under their names, a grip to drag it by. */
+.list-field {
+  padding: 4px 0;
+}
+
+.list-head,
+.list-row {
+  display: grid;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px 0 10px;
+}
+
+.list-head {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.list-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-row {
+  position: relative;
+  min-height: 28px;
+  border-radius: 4px;
+}
+
+.list-row.dragged {
+  opacity: 0.5;
+}
+
+/* Where the row dragged would go: a line before this one, or after the last. */
+.list-row.drop-before::before,
+.list-row.drop-after::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  content: '';
+}
+
+.list-row.drop-before::before {
+  top: -1px;
+}
+
+.list-row.drop-after::after {
+  bottom: -1px;
+}
+
+.list-grip {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  color: var(--faint);
+  cursor: grab;
+}
+
+.list-row .select {
+  width: 100%;
+}
+
+/* A number in a row: its box alone, named by the heading over it (its own name kept for screen readers). */
+.list-row .field {
+  min-height: 0;
+  padding: 0;
+}
+
+.list-row .field > span:first-child:not(.color-choice) {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.list-row .field > input:not([type]) {
+  width: 100%;
+  min-width: 0;
+}
+
+.list-row .field.with-unit > input:not([type]) {
+  min-width: 0;
+  padding-right: 26px;
+}
+
+.list-row .field > span.field-unit {
+  right: 6px;
+}
+
+/* The switch that puts in and takes out a row of its own (a tall unit's filler), over the list. */
+/* What a list puts in by a click (a tall unit's filler): a link under its rows. */
+.list-add-link {
+  align-self: flex-start;
+  margin: 4px 12px 2px 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.list-add-link:hover {
+  text-decoration: underline;
+}
+
+/* A number shown, not typed: a tall unit's height, which its sections make. */
+.field > input[readonly] {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* What the switch made a row: said where its choice would be. */
+.list-fixed {
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A value worked out (a filler's height): shown where its box would be, faint, not to be typed. */
+.list-auto {
+  padding: 0 6px;
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.list-head .icon-button,
+.list-row .icon-button {
+  width: 20px;
+  height: 20px;
+}
+
+.inline-input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  outline: 0;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 12px 2px 16px;
+}
+
+.field > span {
+  flex: none;
+  width: 72px;
+  color: var(--muted);
+}
+
+/* The name of a field gives way in a narrow panel, cut with "鈥?, rather than its value. A row
+   without a name may start with a colour chooser, a span too, which is its value. */
+.field > span:first-child:not(.color-choice) {
+  flex: 0 1 72px;
+  width: auto;
+  min-width: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field > input:not([type]),
+.field > .select {
+  flex: 1;
+  min-width: 48px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  outline: 0;
+}
+
+.field > input:not([type]):focus,
+.field > .select:focus-visible,
+.field > .select[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+/* The unit a number is in, faint at the end of its box: shown, not typed. */
+.field.with-unit {
+  position: relative;
+}
+
+.field.with-unit > input:not([type]) {
+  min-width: 44px;
+  padding-right: 28px;
+}
+
+/* In a very narrow panel a number goes without its unit, which would not fit in its box. */
+@container (max-width: 220px) {
+  .field > span.field-unit {
+    display: none;
+  }
+
+  .field.with-unit > input:not([type]) {
+    padding-right: 6px;
+  }
+}
+
+.field > span.field-unit {
+  position: absolute;
+  right: 18px;
+  width: auto;
+  color: var(--muted);
+  opacity: 0.75;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.field-pair > .field > span.field-unit {
+  right: 6px;
+}
+
+/* What a thing is, inside the box of its name */
+.field.with-lead {
+  position: relative;
+}
+
+.field.with-lead > .type-icon {
+  position: absolute;
+  left: 102px;
+}
+
+.field.with-lead > input:not([type]) {
+  padding-left: 25px;
+}
+
+/* What is written faint before a number, as the "1:" of a scale: shown, not typed. */
+.field.with-prefix {
+  position: relative;
+}
+
+.field > span.field-prefix {
+  position: absolute;
+  left: 103px;
+  width: auto;
+  color: var(--muted);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.field.with-prefix > input:not([type]) {
+  padding-left: 22px;
+}
+
+/* Two values on one row: the names of their boxes are for screen readers, the row's says it for both. */
+.field-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 12px 2px 16px;
+}
+
+.field-pair-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  /* With the gap after it, as far in as the value of a row of one field (`.field`: 72 px and a gap
+     of 8), so that X, Y, Z, a rotation and W, D all start at one place. */
+  width: 72px;
+  margin-right: 2px;
+  color: var(--muted);
+}
+
+/* Whether a width and a depth change together: a link, light while they do not, dark while they
+   do, never in the accent colour of a tool in use. */
+.field-pair-name > .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+
+.field-pair > .field,
+.field-pair > .typed-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.field-pair .field > span:not(.field-unit) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field-pair .field > input:not([type]) {
+  width: 100%;
+}
+
+/* Three values on one row (X, Y, Z; W, D, H): a shorter name, and the unit left out of their boxes
+   while the panel is too narrow for it beside the number. */
+.field-pair.three {
+  container-type: inline-size;
+  gap: 4px;
+}
+
+.field-pair.three > .field-pair-name {
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+@container (max-width: 330px) {
+  .field-pair.three .field.with-unit > input:not([type]) {
+    padding-right: 6px;
+  }
+
+  .field-pair.three .field > span.field-unit {
+    display: none;
+  }
+}
+
+/* Locked or not, seen or not: two pairs of pictures in the room of one value. */
+.status-field {
+  flex-wrap: wrap;
+}
+
+.status-field .yes-no > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 6px;
+}
+
+/* The stack of modifiers of the selected object */
+
+.modifier {
+  margin: 4px 8px;
+  padding: 2px 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.modifier .field {
+  padding: 2px 8px;
+}
+
+.modifier .field > strong {
+  flex: 1;
+}
+
+.modifier.off > .field ~ * {
+  opacity: 0.45;
+}
+
+.section-add {
+  height: 22px;
+  max-width: 96px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.section-add:hover {
+  background: var(--hover);
+}
+
+.field.tall {
+  align-items: flex-start;
+}
+
+.field.tall > span {
+  padding-top: 5px;
+}
+
+.field > textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  outline: 0;
+  background: var(--hover);
+  font: inherit;
+  resize: vertical;
+}
+
+.field > textarea:focus {
+  border-color: var(--accent);
+}
+
+.row svg.on {
+  color: var(--accent);
+}
+
+/* While Alt is held, a number can be dragged sideways to change it. */
+body.scrubbing .field.numeric > input,
+body.scrubbing .quick-field input[title] {
+  cursor: ew-resize;
+}
+
+.swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+/* A colour property: what it is, and the list to change it from */
+
+.color-choice {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.color-now {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  cursor: pointer;
+}
+
+.color-now:hover {
+  border-color: var(--border);
+}
+
+.color-now > i,
+.swatch-box > i,
+.color-option > i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--swatch-edge);
+  border-radius: 3px;
+}
+
+.color-now > em,
+.color-now > span,
+.color-option > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Linked to a shared colour: said with the accent colour and a link, so it is not taken for a plain colour. */
+.color-now.linked {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.color-menu {
+  position: fixed;
+  z-index: 20;
+  width: 248px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+}
+
+.color-menu h4 {
+  margin: 6px 6px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.color-menu .hint {
+  margin: 2px 6px 6px;
+}
+
+.color-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.color-option:hover {
+  background: var(--hover);
+}
+
+.color-option.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.color-option > span {
+  flex: 1;
+}
+
+/* In the list a name is read whole, on two lines if need be; only the field cuts it short. */
+.color-menu .color-option > span {
+  overflow: visible;
+  white-space: normal;
+}
+
+.row .uses {
+  min-width: 16px;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Main menu */
+
+.menu {
+  position: relative;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+.menu-list {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  z-index: 11;
+  width: 290px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.menu-list button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-list button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.menu-list button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.menu-check {
+  flex: none;
+  width: 18px;
+}
+
+.menu-title {
+  flex: 1;
+}
+
+.menu-list kbd {
+  font: inherit;
+  opacity: 0.6;
+}
+
+.menu-list hr {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Canvas area */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container: stage / inline-size;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.selection-actions {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 16%), 0 0 0 1px var(--ring);
+  transform: translateX(-50%);
+}
+
+.selection-actions .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+.toolbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 10%), 0 1px 2px rgb(0 0 0 / 6%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  transform: translateX(-50%);
+  /* Its transform makes it a layer of its own: above the view bar, which a narrow window puts over its right end, so the lists its buttons open are not under it. */
+  z-index: 3;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-block {
+  display: grid;
+  grid-template-rows: repeat(2, 32px);
+  gap: 2px;
+}
+
+.toolbar .icon-button {
+  width: 32px;
+  height: 32px;
+}
+
+/* The tools are the main controls: dark at rest. The one in use keeps its white on the accent. */
+.toolbar .icon-button:not(.active) {
+  color: var(--text);
+}
+
+.toolbar hr {
+  align-self: stretch;
+  margin: 4px 2px;
+  border: 0;
+  border-left: 1px solid var(--border);
+}
+
+.zoom {
+  min-width: 64px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/*
+ * The view bar, in the bottom right corner, level with the tool bar: a still square, which opens
+ * upwards into the view settings and the zoom under the pointer, or while something in it has the
+ * focus. Open all the time, it took too much of the drawing.
+ */
+/* One width for the square and what it opens into, whatever the scale says: nothing moves as it opens or as the scale changes. */
+.view-bar {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  width: 44px;
+  flex-direction: column;
+}
+
+/* Too narrow for it beside the centred tool bar: it goes up over the right end of the tool bar's row. */
+@container stage (max-width: 820px) {
+  .view-bar {
+    bottom: 72px;
+  }
+}
+
+.view-handle {
+  display: grid;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  place-items: center;
+  background: var(--bg);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 15%), 0 0 0 1px var(--ring);
+  color: var(--text);
+  cursor: pointer;
+  /* Not needed all the time: faint until pointed at or reached with the keyboard. */
+  opacity: 0.5;
+  transition: opacity 120ms;
+}
+
+.view-more {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 15%), 0 0 0 1px var(--ring);
+}
+
+.view-bar:hover .view-more,
+.view-bar:focus-within .view-more {
+  display: flex;
+}
+
+.view-bar:hover .view-handle,
+.view-bar:focus-within .view-handle {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.view-more .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+/* A setting that is on: lit, but quieter than the tool in use. */
+.view-more .icon-button.active,
+.view-more .icon-button.active:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  filter: none;
+}
+
+.view-more hr {
+  align-self: stretch;
+  margin: 3px 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.zoom-slider {
+  height: 88px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--accent);
+}
+
+.zoom-scale {
+  width: 100%;
+  padding: 2px 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.status {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  left: 12px;
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.snap-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: 10px;
+  pointer-events: auto;
+}
+
+.snap-toggle,
+.snap-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.snap-toggle {
+  border-radius: 4px 0 0 4px;
+}
+
+.snap-more {
+  width: 20px;
+  justify-content: center;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.snap-toggle.active {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.ortho-toggle {
+  margin-left: 4px;
+  border-radius: 4px;
+}
+
+.ortho-mark {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.snap-pop {
+  position: absolute;
+  right: 0;
+  bottom: 30px;
+  z-index: 30;
+  min-width: 158px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 16%);
+}
+
+.snap-pop-head {
+  padding: 3px 7px 5px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.snap-pop-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.snap-pop-row:hover {
+  background: var(--hover);
+}
+
+.snap-pop-row input {
+  accent-color: var(--accent);
+}
+
+.snap-pop-more {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 7px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #fff;
+  transform: translateX(-50%);
+}
+
+/*
+ * Where the editing is, inside groups and components. It starts in the corner and grows to the
+ * right, so going one step further in leaves every place already shown where it was.
+ */
+.breadcrumb {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  /* Above the hints under it, which the list of a folded way opens over. */
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  max-width: calc(100% - 20px);
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 8%), 0 0 0 1px var(--ring);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.crumb,
+.crumb-lead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 2.5em;
+  max-width: 200px;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+
+.crumb span,
+.crumb-lead span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.crumb {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.crumb:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* Where the editing is now: the one place that does not shrink before the others. */
+.crumb.here {
+  flex-shrink: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.crumb-sep {
+  flex-shrink: 0;
+  color: var(--faint);
+}
+
+/* The places just left, past where the editing is: faint until pointed at. */
+.crumb.ahead,
+.crumb-sep.ahead {
+  opacity: 0.5;
+}
+
+button.crumb.ahead:hover {
+  opacity: 1;
+}
+
+.crumb-fold {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.crumb-menu {
+  width: max-content;
+  min-width: 150px;
+  max-width: 320px;
+  font-weight: normal;
+}
+
+.crumb-menu button {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+
+.crumb-menu span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keys worth knowing for the tool in use */
+
+.hint-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  gap: 14px;
+  max-width: 90%;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Under the breadcrumb, which a wide row of hints would run into. */
+.breadcrumb ~ .hint-bar {
+  top: 46px;
+}
+
+.hint-bar span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* The first hint is what to do next; it reads as the instruction, the rest as asides. */
+.hint-bar .next {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.quick-group:empty {
+  display: none;
+}
+
+.hint-bar kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--text, inherit);
+  font: inherit;
+  font-weight: 600;
+}
+
+.toast {
+  /* Clear the floating toolbar: a note about what was just made must not sit on its buttons. */
+  bottom: 112px;
+  background: var(--note);
+  white-space: pre-line;
+}
+
+/* Command palette */
+
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: var(--veil);
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, calc(100vw - 32px));
+  max-height: 62vh;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
+  user-select: none;
+}
+
+.palette > input {
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: 0;
+  font-size: 14px;
+}
+
+.palette-list {
+  flex: 1;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.palette-row.active {
+  background: var(--accent-soft);
+}
+
+.palette-row.unavailable .palette-title {
+  color: var(--muted);
+}
+
+.palette-row > .faint {
+  flex: none;
+  width: 84px;
+  color: var(--muted);
+}
+
+.palette-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-keys,
+.palette-reset {
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.palette-reset {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+}
+
+.palette-keys:hover,
+.palette-reset:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.palette-keys.recording {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.palette-footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Preferences */
+
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: 76vh;
+  overflow-y: auto;
+  /* The room of a scrollbar is kept on both sides: content that grows past the height moves
+     nothing sideways, and stays centred where there is none. */
+  scrollbar-gutter: stable both-edges;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
+  user-select: text;
+}
+
+.dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px 4px 20px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dialog section {
+  padding: 8px 20px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.dialog h3 {
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.dialog .hint {
+  margin: 8px 0;
+}
+
+.dialog .text-button {
+  margin: 0 12px 0 0;
+  padding: 4px 0;
+}
+
+/* Preferences: the list of pages on the left, the chosen page on the right */
+
+.dialog.prefs {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  width: min(820px, calc(100vw - 32px));
+  height: min(600px, 84vh);
+  max-height: none;
+  overflow: hidden;
+  /* Its pages scroll inside it, each keeping its own room (`.prefs-content`); the window kept an
+     empty strip down each side, where the grey of the menu stopped short of its edge. */
+  scrollbar-gutter: auto;
+}
+
+.prefs-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 8px;
+  border-right: 1px solid var(--border);
+  background: var(--hover);
+}
+
+.prefs-nav h2 {
+  margin: 2px 8px 12px;
+}
+
+.prefs-nav button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prefs-nav button:hover {
+  background: var(--strip-hover);
+}
+
+.prefs-nav button.active {
+  background: var(--bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.prefs-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.prefs-page > header {
+  padding: 14px 12px 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prefs-content {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 24px 20px;
+  overflow-y: auto;
+  /* From a short page to a long one, the scrollbar's room is kept: the settings do not move sideways. */
+  scrollbar-gutter: stable;
+}
+
+.prefs-content .pref-row > .faint {
+  margin-left: auto;
+}
+
+.pref-heading {
+  margin: 20px 0 6px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.pref-heading:first-child {
+  margin-top: 4px;
+}
+
+.pref-command {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.pref-command > code {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.pref-command > button {
+  flex: none;
+}
+
+/*
+ * A page of the preferences: titled sections, each a box of settings one under another, a
+ * setting's name on the left, what sets it on the right, what it does under both. The name has
+ * the room the control leaves, so it stays on one line in every language.
+ */
+
+.dialog .pref-section {
+  margin: 0 0 22px;
+  padding: 0;
+  border-top: 0;
+}
+
+.pref-section > .pref-heading {
+  margin: 0 0 8px;
+}
+
+.pref-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pref-item {
+  padding: 8px 14px;
+}
+
+.pref-item + .pref-item {
+  border-top: 1px solid var(--border);
+}
+
+.pref-item > .pref-field,
+.pref-item > .pref-row {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pref-item > .pref-field > span,
+.pref-item > .pref-row > span {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  color: var(--text);
+}
+
+.pref-item > .pref-field > input,
+.pref-item > .pref-field > .select {
+  flex: 0 0 240px;
+  width: 240px;
+}
+
+.dialog .pref-item .hint {
+  margin: 2px 0 4px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dialog .pref-item > .text-button {
+  padding: 4px 0;
+}
+
+.pref-item > .pref-command {
+  margin: 6px 0;
+}
+
+/* A setting turned on or off: a switch at the right of its name. */
+.pref-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  border-radius: 9px;
+  background: var(--pressed);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pref-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  transition: transform 0.15s;
+}
+
+.pref-switch:checked {
+  background: var(--accent);
+}
+
+.pref-switch:checked::before {
+  transform: translateX(12px);
+}
+
+.pref-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pref-switch,
+  .pref-switch::before {
+    transition: none;
+  }
+}
+
+.shortcut-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.shortcut-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  outline: 0;
+}
+
+.shortcut-bar input:focus {
+  border-color: var(--accent);
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--hover);
+}
+
+.shortcut-row > .faint {
+  flex: none;
+  width: 84px;
+}
+
+.shortcut-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pref-row,
+.pref-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.pref-field > span {
+  flex: none;
+  width: 80px;
+  color: var(--muted);
+}
+
+.pref-field > input,
+.pref-field > .select,
+.pref-field > textarea {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: 0;
+}
+
+.pref-field > input:focus,
+.pref-field > .select:focus-visible,
+.pref-field > .select[aria-expanded='true'],
+.pref-field > textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Drawing settings: its fields have longer names than those of the preferences */
+
+.drawing-settings .pref-field > span {
+  width: 110px;
+}
+
+.pref-field > textarea {
+  height: auto;
+  padding: 4px 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+/* Reporting a bug or an idea: names above their fields, which take the whole width */
+
+.dialog.feedback {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 88vh;
+}
+
+.feedback-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.feedback-field > span {
+  color: var(--muted);
+}
+
+.feedback-field > input,
+.feedback-field > textarea {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: 0;
+  font: inherit;
+}
+
+.feedback-field > input {
+  height: 28px;
+}
+
+.feedback-field > textarea {
+  resize: vertical;
+}
+
+.feedback-field > input:focus,
+.feedback-field > textarea:focus,
+.feedback-field > .select:focus-visible,
+.feedback-field > .select[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.feedback-kind {
+  margin: 4px 0 10px;
+}
+
+.feedback-kind button {
+  height: 28px;
+}
+
+/* What is attached, as tiles of one size, each with its cross to take it out */
+.feedback-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback-tile {
+  position: relative;
+  width: 96px;
+  height: 68px;
+}
+
+.feedback-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+
+button.feedback-thumb {
+  cursor: zoom-in;
+}
+
+button.feedback-thumb:hover,
+button.feedback-thumb:focus-visible {
+  border-color: var(--accent);
+  outline: 0;
+}
+
+.feedback-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feedback-thumb.file > span {
+  max-width: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feedback-play {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 10px;
+}
+
+.feedback-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.feedback-remove:hover {
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+
+.feedback-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feedback-add .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A picture or a recording at full size, over the window */
+.feedback-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgb(0 0 0 / 70%);
+  cursor: zoom-out;
+}
+
+.feedback-preview img,
+.feedback-preview video {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 40%);
+}
+
+.feedback-preview video {
+  cursor: default;
+}
+
+/* Choosing the area to take or record: the app as it was, frozen, over the whole window */
+.area-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #000;
+  cursor: crosshair;
+  outline: 0;
+  user-select: none;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+
+.area-picker > canvas {
+  position: absolute;
+}
+
+.area-picker-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 30%);
+}
+
+.area-picker-box {
+  position: absolute;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 40%);
+}
+
+.area-picker-hint {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* While recording: the area outlined, just outside it, and the bar to stop beside it */
+.recording-outline {
+  position: fixed;
+  z-index: 1000;
+  outline: 2px dashed #e5484d;
+  outline-offset: 2px;
+  pointer-events: none;
+}
+
+.recording-bar {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px 0 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
+  -webkit-app-region: no-drag;
+}
+
+.recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: recording-blink 1s steps(2, start) infinite;
+}
+
+@keyframes recording-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.recording-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.recording-bar .pill {
+  padding: 0 14px;
+}
+
+.feedback-errors {
+  max-height: 120px;
+  margin: 4px 0 8px;
+  padding: 6px 8px;
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--hover);
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.feedback-environment {
+  margin: 8px 0;
+  color: var(--muted);
+}
+
+.feedback-environment summary {
+  cursor: pointer;
+}
+
+.feedback-environment table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.feedback-environment th {
+  padding: 2px 12px 2px 0;
+  font-weight: normal;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.feedback-environment td {
+  padding: 2px 0;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.feedback-failed {
+  color: var(--danger-text);
+}
+
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.feedback-actions .pill {
+  padding: 6px 18px;
+}
+
+.feedback-sent a {
+  word-break: break-all;
+}
+
+/* Assistant */
+
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.assistant-log {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  user-select: text;
+}
+
+.assistant-log .hint {
+  margin: 8px 4px;
+}
+
+.assistant-log .text-button {
+  margin: 0;
+}
+
+.assistant-entry {
+  margin: 8px 0;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-entry.user {
+  margin-left: 24px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--hover);
+}
+
+.assistant-entry.activity,
+.assistant-entry.error {
+  padding-left: 8px;
+  border-left: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.assistant-entry.error {
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
+
+.assistant-example {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-example:hover {
+  border-color: var(--accent);
+}
+
+.assistant-composer {
+  margin: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.assistant-composer:focus-within {
+  border-color: var(--accent);
+}
+
+.assistant-composer textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 10px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  resize: none;
+}
+
+.assistant-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+
+.assistant-model {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.assistant-model:hover {
+  background: var(--hover);
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.assistant-head .select {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.assistant-head .select:hover {
+  border-color: var(--border);
+}
+
+.assistant-entry img {
+  display: block;
+  max-width: 120px;
+  max-height: 120px;
+  margin: 2px 0 6px;
+  border-radius: 6px;
+}
+
+.assistant-composer {
+  position: relative;
+}
+
+.assistant-suggest {
+  position: absolute;
+  right: -1px;
+  bottom: calc(100% + 6px);
+  left: -1px;
+  max-height: 240px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+}
+
+.assistant-suggest button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-suggest button > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assistant-suggest button > .faint {
+  flex-shrink: 0;
+}
+
+.assistant-suggest button.active {
+  background: var(--hover);
+}
+
+.assistant-suggest .hint {
+  margin: 6px 8px;
+}
+
+.assistant-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.assistant-attachment {
+  position: relative;
+}
+
+.assistant-attachment img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.assistant-attachment button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--note);
+  color: #fff;
+  cursor: pointer;
+}
+
+.menubar-saved {
+  font-size: 11px;
+}
+
+/* A newer version of the desktop app, at the end of the menu bar. */
+.menubar-update {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.assistant-actions .icon-button {
+  width: 26px;
+  height: 26px;
+}
+
+
+/* Object list */
+
+.type-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.type-icon.component,
+.type-icon.instance {
+  color: var(--special);
+}
+
+/* The room of the arrow that opens a group, as wide as its button, on the rows that have none. */
+.twist {
+  flex: none;
+  width: 28px;
+}
+
+/* A row a click does something to (selects it, shows its page, makes its layer current, puts it
+   on the pointer) shows the hand; dragged as well (in Structure, Pages), it still does, not a hand
+   to grab it: the click's wins. */
+.row.clickable {
+  cursor: pointer;
+}
+
+.row.drop-above {
+  box-shadow: inset 0 2px var(--accent);
+}
+
+.row.drop-below {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Dropped here, it goes inside this group. */
+.row.drop-into {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--accent-soft, var(--hover));
+}
+
+/* Right-click menu */
+
+.context-menu {
+  position: fixed;
+  z-index: 30;
+  width: 240px;
+}
+
+/* An entry that opens a list beside it, lit while that list is open. */
+.context-menu button[aria-haspopup] {
+  align-items: center;
+}
+
+.context-menu button[aria-haspopup].open {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The list opened beside an entry: as wide as its names need, within reason. */
+.context-menu.submenu {
+  z-index: 31;
+  width: auto;
+  min-width: 140px;
+  max-width: 280px;
+}
+
+/* Warehouse */
+
+.dialog.warehouse {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, calc(100vw - 32px));
+  height: min(760px, 88vh);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* The list of sections on the left, what the one chosen holds on the right */
+.warehouse-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.warehouse-sections {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  width: 200px;
+  padding: 8px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.warehouse-sections h5 {
+  margin: 12px 8px 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.warehouse-section {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.warehouse-section:hover {
+  background: var(--hover);
+}
+
+.warehouse-section.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.warehouse-section-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warehouse-count {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A section with nothing in it, or nothing that matches the search */
+.warehouse-section.empty:not(.active) {
+  color: var(--muted);
+}
+
+/* At the foot of the list: where more components come from */
+.warehouse-more {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.warehouse-more svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.warehouse-web summary {
+  list-style: none;
+}
+
+.warehouse-web summary::-webkit-details-marker {
+  display: none;
+}
+
+.warehouse-web .warehouse-catalog {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px 8px 0;
+  border: 0;
+}
+
+.warehouse-web .warehouse-catalog input {
+  flex: none;
+}
+
+/* Shown instead of the list of sections where there is no room for it */
+.warehouse-section-picker {
+  display: none;
+  height: 26px;
+}
+
+@media (max-width: 720px) {
+  .warehouse-sections {
+    display: none;
+  }
+
+  .warehouse-section-picker {
+    display: flex;
+  }
+}
+
+.dialog.warehouse > header {
+  padding: 8px 8px 0 12px;
+}
+
+.dialog.warehouse .tabs {
+  border: 0;
+}
+
+.warehouse-bar,
+.warehouse-footer,
+.warehouse-catalog {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.warehouse-bar {
+  flex-wrap: wrap;
+}
+
+.warehouse-bar input,
+.warehouse-catalog input {
+  flex: 1;
+  min-width: 80px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: 0;
+}
+
+.warehouse-footer,
+.warehouse-catalog {
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+
+.warehouse-footer .hint {
+  margin: 0;
+}
+
+.pill {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.pill.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.warehouse-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: 10px;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.warehouse-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
+  /* A card is dragged onto the drawing: the drag must not select its text. */
+  user-select: none;
+}
+
+.warehouse-card {
+  position: relative;
+}
+
+.warehouse-card input {
+  user-select: text;
+}
+
+/* A parametric object, marked in the corner of its card */
+.warehouse-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.warehouse-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.warehouse-card:hover .warehouse-actions,
+.warehouse-card:focus-within .warehouse-actions {
+  display: flex;
+}
+
+.warehouse-heading {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.warehouse-blank {
+  height: 110px;
+}
+
+.warehouse-bar input:only-child {
+  flex: 1;
+}
+
+.warehouse-card:hover {
+  border-color: var(--accent);
+}
+
+.warehouse-card img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+
+/* One line each, so that every card is the same height; its tooltip says the rest. */
+.warehouse-card > strong,
+.warehouse-card > .faint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warehouse-list {
+  flex: 1;
+  padding: 0 16px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.warehouse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.warehouse-row .hint {
+  margin: 2px 0 0;
+}
+
+/* Shape button with its list of shapes */
+
+.tool-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tool-more {
+  display: inline-flex;
+  align-items: center;
+  width: 14px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tool-more:hover,
+.tool-more.open {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.toolbar-row:last-child .tool-menu {
+  bottom: 76px;
+}
+
+.tool-menu {
+  top: auto;
+  bottom: 44px;
+  /* As wide as its longest name, each on one line, whatever the language. */
+  width: max-content;
+  min-width: 150px;
+}
+
+.tool-menu button {
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-menu .menu-title {
+  white-space: nowrap;
+}
+
+.tool-menu kbd {
+  margin-left: 16px;
+}
+
+.tool-menu button.current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Sizes typed while drawing */
+
+.quickbar {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.quick-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 15%), 0 0 0 1px var(--ring);
+}
+
+.quick-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.quick-field:focus-within {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.quick-field.locked input {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.quick-field span,
+.quick-field em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+}
+
+.quick-field input {
+  width: 58px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.quick-select {
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hover);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* A lighter line for the tool icons than the icon set's default. */
+.toolbar svg,
+.tool-menu svg {
+  stroke-width: 1.5;
+}
+
+/* A text being typed in place on the drawing */
+
+.clearance-editor {
+  position: absolute;
+  z-index: 5;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  outline: 0;
+  background: #ffffff;
+  color: #1f1f1f;
+  font: 12px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.text-editor {
+  position: absolute;
+  min-width: 2ch;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  resize: none;
+  white-space: pre;
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
+  background: none;
+  color: #1f1f1f;
+  user-select: text;
+}
+
+/* Shown while files from outside are dragged over the window */
+
+.drop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(13 153 255 / 10%);
+  /* The veil must not be what the files are dropped on, or leaving it would hide it. */
+  pointer-events: none;
+}
+
+.drop-veil p {
+  margin: 0;
+  padding: 14px 22px;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Welcome window: where to begin */
+
+.dialog.welcome {
+  width: min(680px, calc(100vw - 32px));
+  max-height: 84vh;
+}
+
+.welcome-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 24px 8px;
+}
+
+.welcome-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.welcome-head h2 {
+  font-size: 18px;
+}
+
+.welcome-head p {
+  margin: 3px 0 0;
+}
+
+.logo {
+  flex: none;
+}
+
+/* What changed in this version, in the corner: there to be seen, not in the way. */
+.welcome-news {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.welcome-news svg {
+  color: var(--accent);
+}
+
+.welcome-news span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-news:hover,
+.welcome-news:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+  outline: none;
+}
+
+.welcome-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px 24px 18px;
+}
+
+.welcome-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s, transform 0.12s;
+}
+
+.welcome-choice:hover,
+.welcome-choice:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgb(13 153 255 / 14%);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.welcome-choice i {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The export dialog's formats use the same cards, with the icon bare. */
+.welcome-choice > svg {
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.welcome-choice span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.welcome-recent {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 10px;
+}
+
+.welcome-recent h3 {
+  margin: 4px 8px 6px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.welcome-recent button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.welcome-recent button:hover {
+  background: var(--hover);
+}
+
+/* A long path must not squeeze the icon or the name: only the path gives way. */
+.welcome-recent button svg,
+.welcome-recent button span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.welcome-recent button .faint {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  /* A long path keeps its end, where the folder that tells files apart is. */
+  direction: rtl;
+}
+
+.dialog.welcome footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 14px 10px 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+/* Each says one thing on one line; on a narrow screen they go one under the other, never broken. */
+.dialog.welcome footer label,
+.welcome-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dialog.welcome footer .welcome-feedback {
+  gap: 5px;
+  margin: 4px 0;
+}
+
+@media (max-width: 560px) {
+  .welcome-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* About window: the version, and what changed in each */
+
+.dialog.about {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100vw - 32px));
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.about-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px 12px 16px 24px;
+}
+
+.about-head > div {
+  flex: 1;
+}
+
+.about-head h2 {
+  font-size: 18px;
+}
+
+.about-head p {
+  margin: 3px 0 0;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 6px;
+  white-space: nowrap;
+}
+
+.about-links a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-links a:hover,
+.about-links .link-button:hover {
+  text-decoration: underline;
+}
+
+.about-links .link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.about-licences {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.about-notes {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 24px 20px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  border-top: 1px solid var(--border);
+}
+
+.about-notes h3 {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.about-notes h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+
+.about-notes h4 .faint {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.about-notes h5 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+}
+
+.about-notes .latest h5 {
+  color: var(--accent);
+}
+
+.about-notes ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.about-notes li {
+  margin: 2px 0;
+}
+
+.dialog.about .text-button {
+  padding: 4px 8px;
+}
+
+/* A panel whose name is in the row above it: no heading, and its rows start just under it. */
+.section.untitled {
+  padding-top: 2px;
+}
+
+/* The symbols of a line's end, side by side, to pick one from */
+
+/* A row of pictures to pick from, or, without room for them all, a dropdown (`PictureRow`). */
+.picture-row {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.picture-row > .select {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+/* A small drawing in a dropdown: on its button for the one chosen, before each name in its list. */
+.select-picture {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--text);
+}
+
+.select-value.select-picture {
+  flex: 1;
+  min-width: 0;
+}
+
+.select-option > .select-picture {
+  width: 30px;
+  margin-right: 6px;
+}
+
+.select-picture svg {
+  max-width: 28px;
+  height: auto;
+}
+
+.end-picker {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.end-picker button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.end-picker button:hover {
+  color: var(--text);
+}
+
+.end-picker button.active {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 8%);
+  color: var(--accent);
+}
+
+.dialog.welcome:focus {
+  outline: none;
+}
+
+/* The colour chooser as a swatch alone, in a row of a list or in a bar */
+
+.color-choice.compact {
+  flex: none;
+}
+
+.color-choice.compact .color-now {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.color-choice.compact .swatch-box > i {
+  width: 18px;
+  height: 18px;
+}
+
+/* Linked to a shared colour, or following the layer: a small mark in the corner of the swatch. */
+.color-choice.compact .swatch-box {
+  position: relative;
+  display: flex;
+}
+
+.color-choice.compact .swatch-box > svg {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--accent);
+}
+
+/* In the bar above the tools: the swatch and what it is for, said beside it, as one button. */
+.color-choice.compact.captioned .color-now {
+  width: auto;
+  height: 28px;
+  gap: 7px;
+  padding: 0 10px 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.color-choice.compact.captioned .color-now:hover {
+  border-color: var(--border);
+}
+
+.color-choice.compact.captioned .color-now > span:last-child {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.color-choice.compact.captioned .swatch-box > i {
+  width: 16px;
+  height: 16px;
+}
+
+/* In a row of a list the swatch keeps its own size, whatever the row gives its other parts. */
+.row > .color-choice.compact {
+  flex: none;
+  width: auto;
+  overflow: visible;
+}
+
+/* The colour window: a picker, the colours picked lately, the shared colours */
+
+.color-menu {
+  width: 232px;
+  padding: 8px;
+}
+
+.color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.color-area {
+  position: relative;
+  height: 132px;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-area > i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+
+.color-hue {
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  border-radius: 5px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  appearance: none;
+  cursor: pointer;
+}
+
+.color-hue::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+  appearance: none;
+}
+
+.color-hue::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+.color-code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-code > i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--swatch-edge);
+  border-radius: 5px;
+}
+
+.color-code > input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.color-code > input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  padding: 2px 6px 6px;
+}
+
+.color-swatches button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--swatch-edge);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.color-swatches button:hover,
+.color-swatches button.active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+}
+
+.color-menu .color-reset {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 5px 5px;
+  color: var(--muted);
+}
+
+/* Extensions, as a page of Preferences: the list runs the full width of the page */
+.prefs-extensions {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+
+/* The entries of a title block: a tick to show each, its name, and what it reads */
+
+.title-heading {
+  margin: 10px 16px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 12px 2px 16px;
+}
+
+.title-entry > span {
+  flex: none;
+  width: 58px;
+  color: var(--muted);
+}
+
+.title-entry > input:not([type]),
+.title-entry > textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  font: inherit;
+}
+
+.title-entry > input:not([type]) {
+  height: 24px;
+}
+
+.title-entry > textarea {
+  padding: 4px 6px;
+  resize: vertical;
+}
+
+.title-entry > input:not([type]):focus,
+.title-entry > textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.title-entry > em {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Not shown on this sheet: still there to read and to fill in, but set back. */
+.title-entry.off > span,
+.title-entry.off > em,
+.title-entry.off > input:not([type]),
+.title-entry.off > textarea {
+  opacity: 0.45;
+}
+
+.quickbar .justify-picker {
+  flex: none;
+  margin-left: 6px;
+}
+
+.quickbar .justify-picker button {
+  flex: none;
+  width: 32px;
+}
+
+/* A few small buttons side by side under the fields of a section */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px 2px 16px;
+}
+
+/* Export: the format, then what goes in it */
+
+.dialog.export {
+  width: min(600px, calc(100vw - 32px));
+}
+
+.dialog.export:focus {
+  outline: none;
+}
+
+.export-formats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px 20px 4px;
+}
+
+.welcome-choice.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.export-options {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 96px;
+  padding: 10px 20px 4px;
+}
+
+.export-options h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+
+/* What goes in the file, then how: each under its heading, a line between them. */
+.export-section + .export-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.export-section > .segments {
+  margin: 4px 0 6px;
+}
+
+.export-options .pref-row .faint {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.dialog.export footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px 16px;
+}
+
+.dialog.export footer .pill {
+  padding: 6px 18px;
+}
+
+.dialog.export button:disabled {
+  cursor: default;
+}
+
+.dialog.export .text-button:disabled {
+  opacity: 0.45;
+}
+
+.export-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 20px 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.export-progress p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.export-spinner {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--accent);
+  animation: export-spin 1s linear infinite;
+}
+
+@keyframes export-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-spinner { animation: none; }
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Five formats to export as, side by side where there is room */
+.export-formats {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+.dialog.export {
+  width: min(840px, calc(100vw - 32px));
+}
+
+.export-options .field {
+  padding-left: 0;
+}
+
+/* Yes or no, as two tabs side by side, in place of a checkbox */
+.yes-no {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.yes-no > button {
+  min-width: 34px;
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.yes-no > button:hover {
+  color: var(--text);
+}
+
+.yes-no > button.active {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 8%);
+  color: var(--text);
+}
+
+/* A row a table may show, by its name, beside whether it does */
+.table-columns .row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Going through the placements of a component: in place of the hints, at the top of the canvas */
+.instance-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 6px 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.instance-bar > strong {
+  margin: 0 4px 0 2px;
+}
+
+.instance-bar .instance-count {
+  min-width: 40px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.instance-bar .text-button {
+  margin: 0 2px;
+}
+
+/* The list a component is picked from: its picture beside its name */
+.material-menu .color-option > .thumb {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 3px;
+}
+
+/* The list a material is picked from: a box to find one by name, the + beside it, then the materials */
+.material-search {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 2px 4px;
+}
+
+.material-search > input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+.material-search > input:focus {
+  border-color: var(--accent);
+  outline: 0;
+}
+
+/* A material: its swatch, its name, how many things are made of it. A click on the row changes how it is drawn. */
+.row.material {
+  gap: 8px;
+  cursor: pointer;
+}
+
+.row.material .uses {
+  margin-left: auto;
+}
+
+/* A dimension style: its row, then its settings */
+.wall-type {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wall-type .field > em {
+  font-style: normal;
+}
+
+/* The layers of a wall type, from its right face to its left: material, thickness, order */
+
+.build-up {
+  padding: 2px 8px 4px 16px;
+}
+
+.build-up-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  color: var(--muted);
+}
+
+.build-up-head > em {
+  font-size: 11px;
+}
+
+.build-up-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.build-up-swatch {
+  flex: none;
+  width: 10px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.build-up-row > select {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  color: inherit;
+  font: inherit;
+}
+
+.build-up-thickness {
+  flex: none;
+  width: 64px;
+}
+
+.build-up-thickness > .field {
+  min-height: 0;
+  padding: 0;
+}
+
+.build-up-thickness > .field > span:first-child {
+  display: none;
+}
+
+.build-up-row > .icon-button {
+  flex: none;
+}
+
+/* In a narrow column the material takes the whole row, its thickness and buttons going under it. */
+@container (max-width: 320px) {
+  .build-up-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding: 2px 0 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .build-up-row > select {
+    flex: 1 0 calc(100% - 18px);
+  }
+
+  .build-up-thickness {
+    margin-left: 14px;
+    width: 88px;
+  }
+
+  .build-up-row > button:first-of-type {
+    margin-left: auto;
+  }
+}
+
+/* The columns of a table of quantities: a tick to show each, and the words over it */
+
+.table-columns {
+  padding: 4px 0 2px;
+}
+
+.table-columns > .faint {
+  display: block;
+  padding: 0 12px 2px 16px;
+}
+
+.column-heading {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  color: inherit;
+  font: inherit;
+}
+
+/* A property of a wall type: a tick to define it, its name, its value */
+
+.type-prop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 12px 2px 16px;
+}
+
+.type-prop > span {
+  flex: 0 1 84px;
+  min-width: 36px;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.type-prop > em {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.type-prop > .select {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--hover);
+  font: inherit;
+}
+
+/* The value is a field without a name of its own: the row already says what it is. It keeps room
+   enough to be read and used, the name beside it giving way first. */
+.type-prop > .field {
+  flex: 1;
+  min-width: 72px;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Only its name, the first thing in it: a colour chooser after it is a span too, and must stay. */
+.type-prop > .field > span:first-child {
+  display: none;
+}
+
+/*
+ * Every row stays one line, however narrow the panel (the owner's choice): a name or a value too
+ * long for it is cut with "鈥?, and shown whole when the pointer rests on it (`fullTextOnHover` in
+ * Layout.tsx); a row of pictures becomes a dropdown (`PictureRow`). Going under the name, as rows
+ * did, made the panel twice as long.
+ */
+.dock-panel {
+  container-type: inline-size;
+}
+
+
+.type-prop.off > span {
+  opacity: 0.6;
+}
+
+/* A property of a wall that its type defines: the field, then where its value comes from */
+
+.typed-row {
+  display: flex;
+  align-items: center;
+}
+
+.typed-row > .field {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.typed-row > .icon-button,
+.typed-row > .typed-mark {
+  flex: none;
+  margin-right: 8px;
+}
+
+.typed-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+/* An exception to the type: said with the colour of a warning, on the name and on the way back. */
+.typed-row.own > .field > span,
+.typed-row.own > .icon-button {
+  color: #c2410c;
+}
+
+/* The pattern of a fill: rows of their own under its colour, kept together as one block */
+
+.pattern-rows {
+  flex: 1;
+  min-width: 0;
+}
+
+.type-prop > .pattern-rows .field > span {
+  width: 64px;
+}
+
+/* The patterns wrap into rows: the built-in ones and the AutoCAD metric ones beside them. */
+.pattern-picker {
+  flex-wrap: wrap;
+}
+
+.pattern-picker button {
+  flex: 0 0 28px;
+  height: 22px;
+}
+
+.pattern-picker svg {
+  width: 100%;
+  max-width: 28px;
+}
+
+/* Language and unit in the welcome window: small, to be glanced at and corrected */
+.welcome-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 2px 24px 14px;
+  color: var(--muted);
+}
+
+.welcome-settings label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-settings .select {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* The joints of walls, as pictures to pick from */
+.joint-picker button {
+  height: 24px;
+}
+
+/* Seven pictures in a narrow column: they shrink to share its width rather than run past it. */
+.wall-end > .picture-row {
+  align-self: stretch;
+}
+
+.joint-picker svg {
+  width: 100%;
+  max-width: 28px;
+  height: auto;
+}
+
+.field > em {
+  flex: 1;
+  font-style: normal;
+}
+
+/* A wall end: its joint or that it is free, what it touches or nearly meets, and what to do about it */
+.wall-end {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.wall-end > em {
+  font-style: normal;
+}
+
+.wall-end > .hint {
+  margin: 0;
+  padding: 0;
+}
+
+.wall-end > .text-button {
+  padding: 0;
+}
+
+/* The lines of a wall one by one, once its look is split */
+.section-actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* The four turns of a placement, in a pill on the right of its Modify heading. */
+.modify-actions {
+  gap: 0;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--hover);
+}
+
+.modify-actions .icon-button {
+  width: 25px;
+  height: 22px;
+}
+
+.wall-edges {
+  margin-top: 4px;
+}
+
+.wall-edge {
+  margin: 4px 8px 6px;
+  padding: 2px 0 4px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.wall-edge-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 0 4px;
+}
+
+.wall-edge-head strong {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wall-edge-head .text-button {
+  margin: 0;
+  font-size: 11px;
+}
+
+.wall-edge .field {
+  padding-left: 12px;
+}
+
+.wall-edge.off strong {
+  color: var(--muted);
+}
+
+/* A line of a wall: its rows lean on the left, the pointer over it lights the line on the drawing */
+.wall-edge {
+  transition: box-shadow 80ms;
+}
+
+.wall-edge:hover {
+  box-shadow: inset 0 0 0 1px #f97316;
+}
+
+.wall-edge-head {
+  padding: 4px 8px 0 12px;
+}
+
+.wall-edge-head em {
+  font-size: 11px;
+  font-style: normal;
+}
+
+.wall-edge .typed-row > .field {
+  padding-left: 12px;
+}
+
+/* A value that is inherited reads lighter than one the line has of its own. */
+.select.faint-choice,
+.end-picker.faint-choice button.active,
+.weight-now.faint {
+  opacity: 0.65;
+}
+
+/* A line weight: a sample of its thickness beside its number, and the list to choose another from */
+
+.weight-choice {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.weight-now,
+.weight-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.weight-now {
+  flex: 1;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.weight-now:hover {
+  border-color: var(--border);
+}
+
+.weight-now:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.weight-now > span,
+.weight-now > em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weight-sample {
+  flex: none;
+}
+
+.weight-choice.compact {
+  flex: none;
+  margin-left: 6px;
+}
+
+.weight-choice.compact .weight-now {
+  gap: 4px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.weight-choice.compact .weight-sample {
+  width: 16px;
+}
+
+.weight-menu {
+  position: fixed;
+  z-index: 20;
+  width: 136px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+}
+
+.weight-option {
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.weight-option > span {
+  flex: 1;
+}
+
+.weight-option:hover,
+.weight-option:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+.weight-option.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* What shows in place of a part of the interface that failed (Guard.tsx) */
+
+.crash {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  margin: 12vh auto;
+  padding: 24px;
+  color: var(--text);
+}
+
+.crash h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.crash pre {
+  user-select: text;
+  overflow: auto;
+  max-height: 160px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--danger-text);
+  white-space: pre-wrap;
+}
+
+.crash .text-button {
+  margin: 0 12px 0 0;
+  padding: 4px 0;
+}
+
+.crash.compact {
+  max-width: none;
+  margin: 0;
+  padding: 12px;
+}
+
+.crash.compact p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Unsaved work offered back at the top of the welcome window (recovery.ts) */
+
+.welcome-recover {
+  margin: 12px 24px 0;
+  padding: 8px 8px 6px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 6%, var(--bg));
+}
+
+.welcome-recover-row {
+  display: flex;
+  align-items: center;
+}
+
+.welcome-recover-row button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.welcome-recover h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 8px 4px;
+  color: var(--danger-text);
+}
+
+.welcome-recover-row button:first-child:hover {
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+}
+
+/* What the next message tells the assistant is selected (AssistantPanel.tsx) */
+
+.assistant-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  margin: 8px 8px 0;
+  padding: 2px 4px 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.assistant-context span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.assistant-context svg {
+  flex: none;
+}
+
+.assistant-context button {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.assistant-context button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.assistant-context.left-out {
+  background: none;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* A date, unlike a path, reads from its start. */
+.welcome-recover-row button .faint {
+  direction: ltr;
+}
+
+/* A colour that is not set, in a row's swatch: empty, crossed out (a layer with no colour of its own) */
+.color-now > i.none,
+.swatch-box > i.none {
+  background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--danger) calc(50% - 0.75px), var(--danger) calc(50% + 0.75px), transparent calc(50% + 0.75px)), var(--bg);
+}
+
+/* A layer's colour, as an upright bar; a layer with none of its own has an empty one. */
+.color-now > i.layer-mark,
+.color-option > i.layer-mark {
+  width: 4px;
+  height: 14px;
+  border: 0;
+  border-radius: 2px;
+}
+
+.color-now > i.layer-mark.none,
+.color-option > i.layer-mark.none {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
+.layer-choice .color-now {
+  padding-left: 6px;
+}
+
+.layer-choice .color-now > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* The eyedropper beside the colour's code in the colour window */
+.color-eyedropper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.color-eyedropper:hover {
+  background: var(--hover);
+}
+
+/* A colour chooser in a row takes the rest of the row, like any other value: `.field > span` is
+   meant for the row's name, and the chooser happens to be a span too. */
+.field > .color-choice {
+  flex: 1;
+  width: auto;
+  color: inherit;
+}
+
+/* How opaque a colour is, under its hue in the colour window: a band over a checkerboard */
+.color-opacity,
+.opacity-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* In the properties panel: the slider takes the room the field has, its percentage after it. */
+.opacity-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A percentage (`PercentField`): a thin line, filled up to a round knob, then the number in a
+   small box. */
+.percent-field > .percent-range {
+  flex: 1;
+  min-width: 40px;
+  height: 4px;
+  margin: 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--filled, 0%), color-mix(in srgb, var(--muted) 40%, transparent) var(--filled, 0%));
+  appearance: none;
+  cursor: pointer;
+}
+
+.percent-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 30%),
+    0 1px 2px rgb(0 0 0 / 25%);
+  appearance: none;
+}
+
+.percent-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 30%),
+    0 1px 2px rgb(0 0 0 / 25%);
+}
+
+.percent-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.field.percent-field > input:not([type]) {
+  flex: none;
+  width: 56px;
+  min-width: 0;
+}
+
+/* Drawn as the colour window's opacity slider is: from see-through to the colour of the ink. */
+.opacity-slider input {
+  border: 0;
+  background: linear-gradient(to right, transparent, var(--text)), repeating-conic-gradient(#d4d4d4 0% 25%, #ffffff 0% 50%) 50% / 8px 8px;
+}
+
+.opacity-slider > span {
+  flex: none;
+  width: 40px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.color-opacity > span {
+  flex: none;
+  width: 34px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.color-alpha {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  margin: 0;
+  border-radius: 5px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.color-alpha::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+  appearance: none;
+}
+
+.color-alpha::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+/* A fill's swatch: its pattern drawn over its colour */
+.fill-swatch {
+  position: relative;
+  overflow: hidden;
+}
+
+.fill-swatch > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The fill window: a tab for each kind of fill, then what that kind is set by. It is as tall as its
+ * tallest page from the start, so that it is placed for it: changing the kind of fill neither moves
+ * the window from under the pointer nor makes it run off the screen.
+ */
+.fill-menu {
+  width: 256px;
+  min-height: 408px;
+  max-height: min(80vh, 720px);
+  overflow-y: auto;
+}
+
+/* Tabs (`Tabs` in ui.tsx): equal widths when the names fit, and on one line each, a longer name
+   taking the room the shorter ones leave. Every tab is as bold as the chosen one, so choosing
+   moves no text. */
+.segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.fill-tabs {
+  margin-bottom: 8px;
+}
+
+.segments button {
+  flex: 1;
+  height: 24px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segments button:hover {
+  color: var(--text);
+}
+
+.segments button.active {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 8%);
+  color: var(--text);
+}
+
+.fill-menu > .hint {
+  margin: 4px 4px 6px;
+}
+
+/* Two columns of hatch cards in the fill window, scrolled when they do not all fit. */
+.hatch-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 252px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+
+.hatch-card-grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+  text-align: left;
+}
+
+.hatch-card-grid button:hover,
+.hatch-card-grid button.active {
+  border-color: var(--accent);
+}
+
+.hatch-card-grid button.active {
+  background: var(--accent-soft);
+}
+
+.hatch-card-grid svg {
+  width: 100%;
+  height: 56px;
+  border-radius: 3px;
+  /* A hatch is a drawing on paper: the card stays white in the dark theme, with dark strokes. */
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+.hatch-card-grid strong {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hatch-card-grid span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* The pattern as it is, with its name, opening the window of larger cards. */
+.pattern-current {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--text);
+}
+
+.pattern-current:hover {
+  border-color: var(--accent);
+}
+
+.pattern-current svg {
+  width: 100%;
+  height: 46px;
+  border-radius: 3px;
+  background: var(--bg);
+}
+
+.pattern-current > span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The window of pattern cards, over everything while it is open. */
+.pattern-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 45%);
+}
+
+.pattern-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 45%);
+}
+
+.pattern-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.pattern-dialog > header:active {
+  cursor: grabbing;
+}
+
+.pattern-dialog > header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pattern-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.pattern-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.pattern-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.pattern-dialog-grid button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  text-align: left;
+}
+
+.pattern-dialog-grid button:hover,
+.pattern-dialog-grid button.active {
+  border-color: var(--accent);
+}
+
+.pattern-dialog-grid button.active {
+  background: var(--accent-soft);
+}
+
+.pattern-dialog-grid svg {
+  width: 100%;
+  height: 80px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.pattern-dialog-grid strong {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pattern-dialog-grid span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.hatch-preview {
+  height: 72px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border: 1px solid var(--swatch-edge);
+  border-radius: 6px;
+}
+
+.hatch-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Its rows are those of the properties, in a narrower window. */
+.fill-menu .field {
+  padding: 2px 0;
+}
+
+.fill-menu .field > span {
+  width: 68px;
+}
+
+/* Components panel. A picture is drawn dark on paper, in either theme. */
+.section-actions {
+  display: inline-flex;
+  align-items: center;
+}
+
+.view-switch {
+  display: inline-flex;
+  margin-right: 4px;
+}
+
+.view-switch .icon-button.active {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* A panel's "路路路" and the list it opens (`MoreMenu`). */
+
+.context-menu.more-menu {
+  width: auto;
+  min-width: 200px;
+  max-width: 300px;
+}
+
+.more-menu button {
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.panel-search {
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  height: 26px;
+  margin: 2px 8px 6px 16px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.panel-search:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.thumb {
+  flex: none;
+  box-sizing: border-box;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.row .thumb {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+/* A component is a row: its picture fixed at the left, its name and actions beside it. */
+.component-row {
+  height: 40px;
+  padding-left: 16px;
+}
+
+.component-row .component-name {
+  font-size: 11px;
+}
+
+.component-row .component-actions {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.component-row:hover .component-actions,
+.component-row.selected .component-actions,
+.component-row:focus-within .component-actions {
+  opacity: 1;
+}
+
+.component-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.component-name > .editable {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.component-actions {
+  display: flex;
+  flex: none;
+}
+
+/* The drawing's components in a window wide enough for their pictures. */
+.library-window-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: var(--veil);
+}
+
+.library-window {
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, calc(100vw - 36px));
+  height: min(760px, calc(100vh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 28px 80px rgb(0 0 0 / 35%);
+}
+
+.library-window > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.library-window > header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.library-search {
+  width: min(300px, 38vw);
+  height: 30px;
+  margin-left: auto;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.library-window-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.library-filters {
+  width: 190px;
+  flex: none;
+  overflow-y: auto;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+}
+
+.library-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-size: 11px;
+  text-align: left;
+}
+
+.library-filter:hover,
+.library-filter.current {
+  background: var(--hover);
+}
+
+.library-filter.current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.library-filter input {
+  margin: 0;
+}
+
+.library-filter em {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.library-results {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.library-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+.library-card:hover,
+.library-card:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.library-picture {
+  display: block;
+  height: 158px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.library-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.library-card-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-card-meta {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.library-card-edit {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  opacity: 0;
+}
+
+.library-card:hover .library-card-edit,
+.library-card:focus-within .library-card-edit {
+  opacity: 1;
+}
+
+.component-preview {
+  position: fixed;
+  z-index: 90;
+  width: 178px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
+  pointer-events: none;
+}
+
+.component-preview img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.component-preview strong {
+  display: block;
+  overflow: hidden;
+  padding: 5px 2px 1px;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  padding: 4px 12px 8px 16px;
+}
+
+.component-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.component-tile:hover {
+  border-color: var(--accent);
+}
+
+.component-tile.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.component-tile .thumb {
+  width: 100%;
+  height: 64px;
+  padding: 6px;
+  border-radius: 4px;
+}
+
+/* Over the picture, while the pointer is on the tile or the keyboard in it. */
+.component-tile .component-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.component-tile:hover .component-actions,
+.component-tile:focus-within .component-actions {
+  display: flex;
+}
+
+.component-tile .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+/* Placed nowhere: faint, its buttons as they are. */
+.unused > .thumb,
+.unused > .component-name {
+  opacity: 0.5;
+}
+
+/* What is asked before something is done (`ask`). */
+.dialog.question {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.dialog.question > p {
+  margin: 4px 20px 0;
+  line-height: 1.45;
+}
+
+.dialog.question footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 18px 20px 16px;
+}
+
+.dialog.question .pill {
+  height: 28px;
+  padding: 0 16px;
+}
+
+.pill.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+
+/* Preferences 鈥?Toolbar: the toolbar as it will look, then its rows from left to right, a list of tools open under its button, set up by dragging. */
+.toolbar-preview {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 4px 0 8px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 12%), 0 0 0 1px var(--ring);
+}
+
+.toolbar-preview hr {
+  align-self: stretch;
+  margin: 3px 3px;
+  border: 0;
+  border-left: 1px solid var(--border);
+}
+
+.toolbar-preview-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+
+.toolbar-items {
+  margin: 0;
+  padding: 4px 6px;
+  list-style: none;
+}
+
+.toolbar-item.dragged > .toolbar-item-row,
+.toolbar-item-row.dragged {
+  opacity: 0.4;
+}
+
+.toolbar-item-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.toolbar-item-row[draggable='true'] {
+  cursor: grab;
+}
+
+.toolbar-item-row:hover {
+  background: var(--hover);
+}
+
+.toolbar-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-item-row .icon-button {
+  width: 24px;
+  height: 24px;
+}
+
+/* A separator, in the lists, as it looks in the toolbar: a short upright line; its row is quieter than a button's. */
+.toolbar-separator {
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat;
+}
+
+.separator-row .toolbar-item-name {
+  color: var(--muted);
+}
+
+/* The tools of a list, under its button, set in and joined to it by a line. */
+.toolbar-list {
+  margin: 0 0 2px 26px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid var(--border);
+  list-style: none;
+}
+
+/* Where what is dragged would go: a line before the row, or the button lit up whose list it would join. */
+.toolbar-item-row.drop-before::before,
+.toolbar-list-end.drop-before::before,
+.toolbar-end.drop-before::before {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  content: '';
+}
+
+.toolbar-item-row.drop-join {
+  background: var(--accent-soft, rgb(13 153 255 / 14%));
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.toolbar-list-end {
+  position: relative;
+  height: 6px;
+}
+
+.toolbar-end {
+  position: relative;
+  padding: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.toolbar-palette.drop-remove {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.toolbar-save {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-save input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 16px;
+  padding: 4px 14px 10px;
+}
+
+/* A viewpoint's view, in its frame on the plan: placed in the drawing, drawn by the editor only. */
+.view-frame {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+}
+
+.view-frame.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+/* Its picture is painted with the plan, in the order of Structure (`viewPictures`): the canvas it is drawn in only takes the pointer. */
+.view-frame > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* A click selects what it shows, as on the plan: the arrow. The hand only while a drag takes the view along. */
+  cursor: default;
+  touch-action: none;
+}
+
+.view-frame > canvas.dragging {
+  cursor: grabbing;
+}
+
+.view-frame > canvas.moving,
+.view-frame > canvas.carried {
+  cursor: move;
+}
+
+/* Locked, it is neither moved nor sized. */
+.view-frame.locked > .view-frame-grip {
+  display: none;
+}
+
+.view-frame.locked > .view-frame-name {
+  cursor: pointer;
+}
+
+/* While a drawing tool is in hand, the plan has the pointer, under the frames too. */
+.view-frame.passive {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Its name, above it: what selects it and moves it, with a padlock while it is locked. */
+.view-frame-name {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  bottom: 100%;
+  left: -1px;
+  max-width: 100%;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: move;
+  user-select: none;
+}
+
+.view-frame.active > .view-frame-name {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* An elevation's or a section's label, as a 3D view's: its name above what it draws, and its corners while it is selected. Only they take the pointer: what it draws is the plan's. */
+.view-label {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.view-label > .view-frame-name,
+.view-label > .view-frame-grip {
+  pointer-events: auto;
+}
+
+.view-label > .view-frame-grip {
+  opacity: 1;
+}
+
+.view-label.active > .view-frame-name {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.view-label.locked > .view-frame-name {
+  cursor: pointer;
+}
+
+.view-label.passive {
+  display: none;
+}
+
+/* Something stacked over the view hides it, and so its frame, and where its name is, its name: a press there is for what covers it. */
+.view-label.covered > .view-frame-name,
+.view-frame.name-covered > .view-frame-name {
+  visibility: hidden;
+}
+
+.view-frame.covered {
+  border-color: transparent;
+}
+
+/* Its corners and the middles of its sides, what it is sized by, as a rectangle on the plan. */
+.view-frame-grip {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: #ffffff;
+  opacity: 0;
+}
+
+.view-frame-grip.nw { left: 0; top: 0; cursor: nwse-resize; }
+.view-frame-grip.n { left: 50%; top: 0; cursor: ns-resize; }
+.view-frame-grip.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.view-frame-grip.e { left: 100%; top: 50%; cursor: ew-resize; }
+.view-frame-grip.se { left: 100%; top: 100%; cursor: nwse-resize; }
+.view-frame-grip.s { left: 50%; top: 100%; cursor: ns-resize; }
+.view-frame-grip.sw { left: 0; top: 100%; cursor: nesw-resize; }
+.view-frame-grip.w { left: 0; top: 50%; cursor: ew-resize; }
+
+.view-frame:hover > .view-frame-grip,
+.view-frame.active > .view-frame-grip {
+  opacity: 1;
+}
+
+/* The description, under its settings, as wide as the fields' boxes and their names. */
+.perspective-prompt {
+  padding: 4px 12px 4px 16px;
+}
+
+.perspective-prompt textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  outline: 0;
+  background: var(--hover);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.perspective-prompt textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Copying the description, the reason it is there: a button of its own under it, not only the small icon in the section's head. */
+.perspective-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.perspective-copy:hover {
+  background: var(--hover);
+}
+
+
+/* ---------- 鑻规灉寮忔潗璐ㄤ笌鍔ㄦ晥 ---------- */
+button,
+.icon-button,
+.row,
+.space-row,
+.layer-row {
+  transition: background var(--speed, 160ms) var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--speed, 160ms) var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--speed, 160ms) var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--speed, 160ms) var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+.color-menu,
+.menu-list,
+.popover,
+.pattern-dialog {
+  border: 1px solid var(--border);
+  background: var(--glass, var(--bg));
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 6%);
+}
+
+.library-window,
+.dialog {
+  background: var(--panel, var(--bg));
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* The little grip on a door or window number: drag it, wheel to resize. */
+.opening-mark-handle {
+  position: absolute;
+  z-index: 6;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%);
+  cursor: move;
+  transform: translate(-7px, -7px);
+  touch-action: none;
+}
+
+/* A little more room in the icon rail; its rows stay 36px high. */
+.dock .dv-tabs-and-actions-container.dv-groupview-header-vertical {
+  width: 60px !important;
+  min-width: 60px !important;
+  background: var(--panel) !important;
+}
+.dock .dv-tabs-container-vertical .rail-tab {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+
+/* The drawing sheet goes all the way to the top: no empty panel header over it. */
+.dock .dv-groupview.drawing-group > .dv-tabs-and-actions-container {
+  display: none !important;
+}
+.dock .dv-groupview.drawing-group > .dv-content-container {
+  height: 100% !important;
+}
+
+/* The floating topbar sits over the canvas only; sidebars start below it. */
+.dock .dv-groupview:not(.drawing-group) {
+  box-sizing: border-box;
+  padding-top: 64px;
+}
+
+/* Dockview's own tab header is the dark row above the properties panel. */
+.dock .dv-tabs-and-actions-container {
+  background-color: var(--panel) !important;
+}
